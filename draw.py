@@ -74,9 +74,11 @@ def card(x, y, w, h, region, color, headline, summary, icon=None):
     d.rounded_rectangle([x, y, x + w, y + h], 8, fill=CARD, outline=LINE, width=1)
     tag(x + 10, y + 9, region, color)
     hy = text_block(x + 10, y + 31, headline, serif_b(16.5), INK, w - 56, 19, 2)
-    text_block(x + 10, hy + 2, summary, sans(12), GREY, w - 60, 14.5, 3)
+    text_block(x + 10, hy + 2, summary, sans(12), GREY, w - 88, 14.5, 3)
     if icon:
-        icon(x + w - 44, y + h - 40)
+        sx, sy = x + w - 76, y + h - 52
+        d.rounded_rectangle([sx, sy, sx + 66, sy + 42], 5, fill=(238, 232, 216), outline=LINE)
+        icon(sx + 16, sy + 5)
 
 
 # ---- little flat icons ----
@@ -142,6 +144,45 @@ def icon_ball(x, y):
     d.polygon([(x + 17, y + 11), (x + 22, y + 16), (x + 19, y + 22), (x + 14, y + 22), (x + 12, y + 16)], fill=INK)
 
 
+def icon_dam(x, y):
+    d.rectangle([x + 2, y + 8, x + 32, y + 16], fill=GREY)
+    for i in range(3):
+        d.rectangle([x + 5 + i * 10, y + 16, x + 9 + i * 10, y + 24], fill=GREY)
+    for i in range(2):
+        d.arc([x, y + 20 + i * 7, x + 34, y + 32 + i * 7], 0, 180, fill=TEAL, width=2)
+    d.polygon([(x + 26, y), (x + 30, y + 8), (x + 22, y + 8)], fill=RED)
+
+
+def icon_mountain(x, y):
+    d.polygon([(x, y + 30), (x + 12, y + 8), (x + 22, y + 30)], fill=TEAL)
+    d.polygon([(x + 12, y + 30), (x + 24, y + 14), (x + 34, y + 30)], fill=NAVY)
+    d.polygon([(x + 9, y + 13), (x + 12, y + 8), (x + 15, y + 13)], fill=(255, 255, 255))
+    d.polygon([(x + 4, y + 30), (x + 8, y + 23), (x + 12, y + 30)], fill=GOLD)
+
+
+def icon_tanker(x, y):
+    d.polygon([(x + 2, y + 22), (x + 32, y + 22), (x + 27, y + 30), (x + 7, y + 30)], fill=INK)
+    d.rectangle([x + 8, y + 16, x + 24, y + 22], fill=GREY)
+    d.polygon([(x + 16, y + 2), (x + 21, y + 10), (x + 18, y + 16), (x + 13, y + 16), (x + 11, y + 10)], fill=RED)
+    d.arc([x, y + 28, x + 34, y + 38], 0, 180, fill=TEAL, width=2)
+
+
+def icon_f1(x, y):
+    d.rectangle([x + 4, y + 20, x + 30, y + 25], fill=RED)
+    d.polygon([(x + 12, y + 20), (x + 17, y + 12), (x + 23, y + 20)], fill=RED)
+    d.rectangle([x + 27, y + 10, x + 31, y + 20], fill=INK)
+    d.ellipse([x + 6, y + 23, x + 13, y + 30], fill=INK)
+    d.ellipse([x + 22, y + 23, x + 29, y + 30], fill=INK)
+    d.line([x, y + 31, x + 34, y + 31], fill=GREY, width=1)
+
+
+def icon_mine(x, y):
+    d.polygon([(x, y + 30), (x + 14, y + 10), (x + 34, y + 30)], fill=GOLD)
+    d.polygon([(x + 13, y + 30), (x + 17, y + 21), (x + 21, y + 30)], fill=INK)
+    d.line([x + 24, y + 4, x + 30, y + 12], fill=INK, width=2)
+    d.line([x + 20, y + 8, x + 28, y + 6], fill=INK, width=2)
+
+
 # ---- lead row ----
 ly = 148
 # lead card: Eisenkot deadline, with a drawn parliament + midnight clock
@@ -162,21 +203,21 @@ text_block(264, ly + 122, "Gadi Eisenkot must tell President Herzog by midnight 
 card(552, ly, 448, 89, "GAZA · WAR", RED, "Israel says Hamas military chief killed in Gaza",
      "The IDF announced the killing amid continued strikes.", icon_flame)
 card(552, ly + 97, 448, 89, "PAKISTAN · ASIA", GOLD, "Eight hostages killed in Reko Diq mine attack",
-     "Insurgents stormed the Balochistan mining project.", icon_globe)
+     "Insurgents stormed the Balochistan mining project.", icon_mine)
 
 # ---- middle grid: 3 x 3 ----
 gy = ly + 198
 cw, chh, gap = 325, 106, 10
 stories = [
-    ("UKRAINE · EUROPE", NAVY, "12 dead as Russian strikes hit Kaniv dam", "CIA chief: Putin unlikely to seek peace before spring 2027.", icon_flame),
-    ("PAPUA · INDONESIA", TEAL, "Papua unrest toll rises to 62; 12,000 displaced", "Komnas HAM monitors shelters in Jayapura; police name hoax suspects.", icon_globe),
+    ("UKRAINE · EUROPE", NAVY, "12 dead as Russian strikes hit Kaniv dam", "CIA chief: Putin unlikely to seek peace before spring 2027.", icon_dam),
+    ("PAPUA · INDONESIA", TEAL, "Papua unrest toll rises to 62; 12,000 displaced", "Komnas HAM monitors shelters in Jayapura; police name hoax suspects.", icon_mountain),
     ("GAMBIA · AFRICA", GOLD, "Gambia votes with marbles as Barrow seeks 3rd term", "The world's most analog ballot — marbles dropped into drums — faces replacement.", icon_ballot),
     ("TEXAS · USA", RED, "Fort Hood shooter executed by firing squad", "Nidal Hasan's execution was the first U.S. military execution since 1961.", icon_clock),
-    ("HORMUZ · MIDDLE EAST", RED, "Five tankers ablaze in Hormuz, Iran says", "A U.S. F-16 went down near the strait; friendly fire is being investigated.", icon_flame),
+    ("HORMUZ · MIDDLE EAST", RED, "Five tankers ablaze in Hormuz, Iran says", "A U.S. F-16 went down near the strait; friendly fire is being investigated.", icon_tanker),
     ("AUSTRALIA · OCEANIA", TEAL, "Surfer killed by shark off New South Wales", "Handkerchief Beach attack; under-16 social ban hits 1.5M accounts.", icon_wave),
     ("SCIENCE · SPACE", NAVY, "Gaia releases map of 2 billion stars", "ESA publishes half of Gaia's 11-year dataset and a trove of discoveries.", icon_stars),
     ("TECH · AI", NAVY, "AI models find cracks in internet encryption", "OpenAI and Anthropic say unreleased models found flaws; no immediate threat.", icon_lock),
-    ("SPORT · F1", RED, "Hadjar takes maiden F1 pole at Abu Dhabi finale", "The rookie beat Verstappen to pole for Sunday's season decider.", icon_flag),
+    ("SPORT · F1", RED, "Hadjar takes maiden F1 pole at Abu Dhabi finale", "The rookie beat Verstappen to pole for Sunday's season decider.", icon_f1),
 ]
 for i, (region, color, head, summ, icon) in enumerate(stories):
     x = 24 + (i % 3) * (cw + gap)
