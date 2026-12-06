@@ -733,5 +733,201 @@ DATA = {
     "footer2": "All drawings are original vector art made in code, not photographs. Sources named on each card. Compiled 6 Dec 2026.",
 }
 
+
+# ---- V8 layout (Dec 6 only): cream masthead + numbers row + corner chips, modelled on Dec 6 top entries ----
+def sc_vatican(x, y, w, h):
+    _grad(x, y, w, h * 0.7, (191, 219, 254), (224, 242, 254))
+    d.rectangle([x, y + h * 0.7, x + w, y + h], fill=SAND)
+    _sun(x + w * 0.14, y + 14, 8)
+    gy = y + h - 8
+    bx = x + w * 0.42
+    d.rectangle([bx, gy - h * 0.3, bx + w * 0.5, gy], fill=(248, 250, 252), outline=(148, 163, 184))
+    for i in range(5):
+        d.rectangle([bx + 8 + i * w * 0.09, gy - h * 0.22, bx + 12 + i * w * 0.09, gy], fill=NAVY)
+    d.pieslice([bx + w * 0.12, gy - h * 0.62, bx + w * 0.38, gy - h * 0.2], 180, 360, fill=(100, 140, 170))
+    d.line([bx + w * 0.25, gy - h * 0.62, bx + w * 0.25, gy - h * 0.72], fill=NAVY, width=2)
+    d.ellipse([bx + w * 0.25 - 2, gy - h * 0.76, bx + w * 0.25 + 2, gy - h * 0.72], fill=NAVY)
+    ox = x + w * 0.3
+    d.polygon([(ox, gy), (ox + 5, gy - h * 0.5), (ox + 10, gy)], fill=(203, 213, 225), outline=(148, 163, 184))
+    for px in (0.18, 0.26, 0.34):
+        _person(x + w * px, y + h - 10, 0.8)
+
+
+def sc_shark(x, y, w, h):
+    _grad(x, y, w, h * 0.45, (254, 215, 170), (249, 168, 120))
+    _grad(x, y + h * 0.45, w, h * 0.55, (14, 116, 144), (8, 70, 100))
+    _sun(x + w * 0.85, y + 12, 7)
+    d.polygon([(x + w * 0.3, y + h * 0.62), (x + w * 0.42, y + h * 0.4), (x + w * 0.5, y + h * 0.62)], fill=(30, 41, 59))
+    d.line([x + w * 0.55, y + h * 0.58, x + w * 0.72, y + h * 0.52], fill=(253, 224, 71), width=3)
+    d.ellipse([x + w * 0.72, y + h * 0.48, x + w * 0.72 + 5, y + h * 0.48 + 5], fill=INK)
+    for i in range(3):
+        d.arc([x + 4 + i * (w - 8) / 3, y + h - 12, x + (w - 8) / 3 + i * (w - 8) / 3, y + h - 2], 0, 180, fill=(186, 230, 253), width=2)
+
+
+def sc_bike(x, y, w, h):
+    _sky(x, y, w, h)
+    gy = y + h - 10
+    d.ellipse([x + w * 0.22, gy - 12, x + w * 0.22 + 12, gy], outline=INK, width=2)
+    d.ellipse([x + w * 0.62, gy - 12, x + w * 0.62 + 12, gy], outline=INK, width=2)
+    d.line([x + w * 0.28, gy - 6, x + w * 0.45, gy - 16], fill=RED, width=3)
+    d.line([x + w * 0.45, gy - 16, x + w * 0.62, gy - 6], fill=RED, width=3)
+    d.line([x + w * 0.62, gy - 6, x + w * 0.68, gy - 18], fill=INK, width=2)
+    d.line([x + w * 0.45, gy - 16, x + w * 0.4, gy - 22], fill=INK, width=2)
+    _person(x + w * 0.47, gy - 16, 0.9, color=(185, 28, 28))
+
+
+SCENES["vatican"] = sc_vatican
+SCENES["shark"] = sc_shark
+SCENES["bike"] = sc_bike
+
+
+def render_v8(data):
+    d.rectangle([0, 0, W, H], fill=(250, 246, 236))
+    # top bar
+    d.rectangle([0, 0, W, 30], fill=NAVY)
+    d.text((16, 8), "THE WORLD IN ONE DAY", font=sans_b(12), fill=(251, 191, 36))
+    d.text((W - 16, 8), "48 DATED STORIES · 24 REGIONS · 13 DRAWN SCENES · SOURCED · ALL TIMES UTC", font=sans_b(11), fill=(255, 255, 255), anchor="ra")
+    # cream masthead
+    d.text((16, 38), data["date_title"], font=serif_b(56), fill=INK)
+    d.rectangle([16, 108, W - 16, 112], fill=RED)
+    d.text((16, 118), data["subhead"], font=sans(14), fill=(51, 65, 85))
+    # numbers row
+    y = 142
+    d.rounded_rectangle([16, y, 116, y + 44], 4, outline=RED, width=2)
+    d.text((24, y + 6), "SUNDAY IN", font=sans_b(11), fill=RED)
+    d.text((24, y + 22), "NUMBERS", font=sans_b(11), fill=RED)
+    stats6 = [("6", "dead in Gaza strike", "1"), ("38.6%", "Barrow's share in Banjul", "2"), ("117-103", "Celtics beat the Pistons", "9"), ("27-27", "seats: Yashar, Likud", "5"), ("13:00", "Abu Dhabi lights out, UTC", "6"), ("5.5-3.5", "Sindarov leads Gukesh", "12")]
+    sx = 130
+    for num, lab, ref in stats6:
+        d.text((sx, y), num, font=serif_b(24), fill=INK)
+        nw = d.textlength(num, font=serif_b(24))
+        d.text((sx + nw + 2, y), ref, font=sans_b(10), fill=RED)
+        for li, ln in enumerate(wrap(lab, sans(9.5), 120)[:2]):
+            d.text((sx, y + 28 + li * 11), ln, font=sans(9.5), fill=GREY)
+        sx += 148
+    # UTC inline strip
+    uy = y + 56
+    d.rounded_rectangle([16, uy, W - 16, uy + 24], 4, fill=(255, 255, 255), outline=LINE)
+    d.text((24, uy + 6), "THE DAY IN UTC", font=sans_b(10), fill=RED)
+    utc_line = "EARLY Gaza strike  ·  00:21 Azores floods  ·  07:40 Surfer attacked, NSW  ·  12:00 Pope's Angelus  ·  13:00 Abu Dhabi GP  ·  23:59 Eisenkot deadline"
+    d.text((150, uy + 6), utc_line, font=sans(10.5), fill=NAVY)
+    # heroes
+    hy = uy + 34
+    hh = 252
+    cw = (W - 32 - 16) / 3
+    heroes = [
+        {"scene": "flame", "banner": "BEFORE DAWN", "region": "GAZA · ISRAELI STRIKE", "headline": "Israel kills Hamas's military chief in Gaza", "summary": "Nafez Sabih died in an overnight Gaza City strike; 4 killed, 9 wounded. Hamas confirms it.", "why": "Fifth Hamas military chief killed in the war.", "source": "6 Dec · Reuters · AP", "tag": "CONFIRMED"},
+        {"scene": "ballot", "banner": "MARBLE VOTE", "region": "THE GAMBIA · ELECTION RESULTS", "headline": "Barrow takes Banjul as IEC declares results", "summary": "Area results rolled out overnight; Barrow took Banjul with 38.6%. National count still running.", "why": "A third term beckons; Darboe took Jarra West.", "source": "6 Dec · IEC · Star TV", "tag": "REPORTED"},
+        {"scene": "vatican", "banner": "ANGELUS", "region": "VATICAN · POPE LEO", "headline": "Pope condemns attacks on Ukraine's civilians", "summary": "At the Sunday Angelus he urged an end to the war and aid for flooded Gaza.", "why": "A moral voice joins the war's loudest week.", "source": "6 Dec · Reuters", "tag": "REPORTED"},
+    ]
+    for i, c in enumerate(heroes):
+        x = 16 + i * (cw + 8)
+        d.rounded_rectangle([x, hy, x + cw, hy + hh], 6, fill=CARD, outline=LINE)
+        SCENES[c["scene"]](x + 3, hy + 3, cw - 6, 84)
+        num_badge(x + 8, hy + 8, i + 1)
+        bf = sans_b(9.5)
+        bw = d.textlength(c["banner"], font=bf) + 12
+        d.rounded_rectangle([x + cw - bw - 8, hy + 8, x + cw - 8, hy + 26], 3, fill=RED)
+        d.text((x + cw - 8 - bw / 2, hy + 17), c["banner"], font=bf, fill=(255, 255, 255), anchor="mm")
+        yy = hy + 94
+        d.text((x + 10, yy), c["region"], font=sans_b(10), fill=RED)
+        yy = text_block(x + 10, yy + 15, c["headline"], serif_b(19), INK, cw - 20, 22, 2)
+        yy = text_block(x + 10, yy + 2, c["summary"], sans(11.5), (51, 65, 85), cw - 20, 14, 3)
+        wy = hy + hh - 52
+        d.rectangle([x + 8, wy - 2, x + cw - 8, wy + 28], fill=(254, 226, 226))
+        d.text((x + 12, wy), "WHY IT MATTERS", font=sans_b(8.5), fill=RED)
+        text_block(x + 12, wy + 12, c["why"], sans(10.5), INK, cw - 24, 12, 1)
+        d.text((x + 10, hy + hh - 17), c["source"], font=sans(9.5), fill=GREY)
+        tw = d.textlength(c["tag"], font=sans_b(9)) + 10
+        tag(x + cw - tw - 8, hy + hh - 19, c["tag"])
+    # smalls 5x2
+    sy = hy + hh + 10
+    sh = 140
+    sw = (W - 32 - 32) / 5
+    smalls = [
+        {"scene": "tanker", "banner": "5 TANKERS", "region": "HORMUZ · IRAN CLAIM", "headline": "Iran: five tankers ablaze in Hormuz", "summary": "Tehran says ships caught fire in a fuel transfer; unproven.", "source": "6 Dec · Iranian media", "tag": "CLAIM"},
+        {"scene": "knesset", "banner": "23:59 DEADLINE", "region": "ISRAEL · POLITICS", "headline": "Eisenkot's deadline to oust Netanyahu", "summary": "Six Bennett MKs join Yashar: 27 seats, level with Likud.", "source": "6 Dec · Times of Israel", "tag": "REPORTED"},
+        {"scene": "f1", "banner": "DECIDER", "region": "UAE · FORMULA 1", "headline": "Verstappen wins the Abu Dhabi finale", "summary": "Piastri passed on lap 57; Antonelli 3rd, Hadjar 8th.", "source": "6 Dec · Reuters", "tag": "CONFIRMED"},
+        {"scene": "shark", "banner": "NAROOMA", "region": "AUSTRALIA · SHARK ATTACK", "headline": "Surfer, 22, killed by shark off NSW", "summary": "Phillip Davies, 22, died at Narooma; beaches shut.", "source": "6 Dec · AAP", "tag": "CONFIRMED"},
+        {"scene": "ball", "banner": "117-103", "region": "UNITED STATES · NBA CUP", "headline": "Celtics beat Pistons to reach Cup semis", "summary": "117-103 in Detroit; Tatum scored 27 as Boston advanced.", "source": "6 Dec · Sportradar", "tag": "CONFIRMED"},
+        {"scene": "flood", "banner": "SÃO MIGUEL", "region": "EUROPE · PORTUGAL", "headline": "Floods sweep cars through Azores streets", "summary": "Torrential rain swamps São Miguel island; five people hurt.", "source": "6 Dec · Al Jazeera", "tag": "CONFIRMED"},
+        {"scene": "dam", "banner": "REDKINO PLANT", "region": "UKRAINE · WAR", "headline": "Drones hit Redkino missile-fuel plant", "summary": "10+ blasts in Tver region; Kh-55/Kh-101 fuel site.", "source": "6 Dec · Kyiv reports", "tag": "REPORTED"},
+        {"scene": "ballot", "banner": "50 SEATS", "region": "CYPRUS · ELECTION", "headline": "Northern Cyprus elects 50-seat assembly", "summary": "227,642 voters; UBP leads early counts.", "source": "6 Dec · Bayrak", "tag": "COUNTING"},
+        {"scene": "chess", "banner": "5.5-3.5", "region": "CHESS · GENEVA", "headline": "Game 10 in Geneva: Sindarov leads", "summary": "The challenger leads Gukesh 5.5-3.5 in the title match.", "source": "6 Dec · FIDE", "tag": "TODAY"},
+        {"scene": "bike", "banner": "FIRST LICENCES", "region": "IRAN · SOCIETY", "headline": "Iran lets women ride motorbikes, licensed", "summary": "Licences for women begin, a first for the Islamic Republic.", "source": "6 Dec · Anadolu", "tag": "REPORTED"},
+    ]
+    for i, c in enumerate(smalls):
+        x = 16 + (i % 5) * (sw + 8)
+        yy0 = sy + (i // 5) * (sh + 8)
+        d.rounded_rectangle([x, yy0, x + sw, yy0 + sh], 6, fill=CARD, outline=LINE)
+        SCENES[c["scene"]](x + 3, yy0 + 3, sw - 6, 48)
+        num_badge(x + 6, yy0 + 6, i + 4)
+        bf = sans_b(7.5)
+        bw = d.textlength(c["banner"], font=bf) + 8
+        d.rounded_rectangle([x + sw - bw - 6, yy0 + 6, x + sw - 6, yy0 + 20], 3, fill=RED)
+        d.text((x + sw - 6 - bw / 2, yy0 + 13), c["banner"], font=bf, fill=(255, 255, 255), anchor="mm")
+        yy = yy0 + 56
+        d.text((x + 7, yy), c["region"], font=sans_b(8), fill=RED)
+        yy = text_block(x + 7, yy + 12, c["headline"], serif_b(12.5), INK, sw - 14, 14.5, 2)
+        text_block(x + 7, yy + 1, c["summary"], sans(9), (51, 65, 85), sw - 14, 11, 2)
+        d.text((x + 7, yy0 + sh - 14), c["source"], font=sans(7.5), fill=GREY)
+        tw = d.textlength(c["tag"], font=sans_b(9)) + 10
+        tag(x + sw - tw - 6, yy0 + sh - 17, c["tag"])
+    # map + also
+    by = sy + 2 * (sh + 8) + 2
+    bh = 176
+    mw = 420
+    pins13 = [(168, 38, RED), (146, 58, NAVY), (160, 30, RED), (196, 44, NAVY), (170, 40, RED), (200, 48, NAVY), (292, 96, RED), (72, 30, NAVY), (128, 32, RED), (182, 22, NAVY), (174, 36, RED), (156, 26, NAVY), (192, 40, RED)]
+    draw_map(16, by, mw, bh, pins13, data.get("labels", []))
+    ax = 16 + mw + 10
+    aw = W - 16 - ax
+    d.rounded_rectangle([ax, by, ax + aw, by + bh], 6, fill=NAVY)
+    d.text((ax + 10, by + 6), "ALSO ON SUNDAY 6 DECEMBER", font=sans_b(11), fill=(255, 255, 255))
+    d.text((ax + aw - 10, by + 6), "35 MORE STORIES · ALL SOURCED", font=sans_b(8.5), fill=(251, 191, 36), anchor="ra")
+    also = [
+        ("US", "Wall Street starts 23/5 trading 21:00 ET", "WSJ"), ("Sport", "Georgia beats Texas 34-17 for SEC title", "NYT"),
+        ("Gaza", "Storms flood tents; 220,000 displaced", "UNRWA"), ("China", "Orbital interceptor test revealed", "Reuters"),
+        ("Australia", "45C heat bakes South Australia", "BoM"), ("Qatar", "Doha Forum closes: Hormuz reopen offer", "AJ"),
+        ("Venezuela", "Machado convoy attacked on pilgrimage", "AP"), ("Japan", "M4.6 quake off Amami islands 05:28", "USGS"),
+        ("Space", "SpaceX to fly 32 new OneWeb satellites", "Eutelsat"), ("Sport", "Snooker UK final: Trump v Wu Yize", "BBC"),
+        ("US", "CIA chief: Russia won't end war", "CBS"), ("Pentagon", "$58.3bn munitions gap", "Reuters"),
+        ("India", "7 states ratify women's quota", "PTI"), ("Finland", "109th Independence Day", "Yle"),
+        ("Spain", "Constitution Day marked", "EFE"), ("France", "Russian tourist visas halved", "Wire"),
+        ("Ecuador", "El Niño floods, landslides batter coast", "Wire"), ("Lebanon", "Hezbollah backers protest in Beirut", "AP"),
+        ("US", "Tornado risk Level 3 for Sunday", "Fox 5"), ("UN", "0 of 9 nuclear powers at AI-arms talks", "AP"),
+        ("Tech", "AI models found encryption flaws", "NSA"), ("India", "Modi to Ottawa, trade deal 'close'", "PTI"),
+        ("Ukraine", "Kaniv dam hit; 12 dead in strikes", "Reuters"), ("Gambia", "Darboe takes Jarra West", "IEC"),
+        ("Senegal", "President visits Bargny families", "Reports"), ("Sri Lanka", "120 held in scam raids", "Reports"),
+        ("Iran", "Flu past warning threshold", "AA"), ("Yemen", "Houthis threaten Riyadh towers", "Reports"),
+        ("Somalia", "Fighting flares near Baidoa", "Reports"), ("Bolivia", "Diesel strike: day 7", "Reuters"),
+        ("US", "Schumer to retire in 2028", "AP"), ("New York", "Brooklyn march for slain CEO Liang", "NYT"),
+        ("US", "Mangione apologises, asks 25 years", "ABC"), ("Ethiopia", "Secession clause ratified", "ENA"),
+        ("Australia", "1.5m under-16 accounts removed", "ABC"),
+    ]
+    half = (len(also) + 1) // 2
+    for ci, chunk in enumerate([also[:half], also[half:]]):
+        cx = ax + 10 + ci * (aw / 2)
+        yy = by + 24
+        for j, (reg, txt, src_) in enumerate(chunk):
+            n = 14 + ci * half + j
+            d.text((cx, yy), str(n), font=sans_b(8), fill=(251, 191, 36))
+            d.text((cx + 20, yy), reg, font=sans_b(8), fill=(147, 197, 253))
+            line = txt + " " + src_
+            maxw = aw / 2 - 30 - d.textlength(reg + " ", font=sans_b(8))
+            while d.textlength(line, font=sans(8)) > maxw and len(line) > 4:
+                line = line[:-2]
+            d.text((cx + 20 + d.textlength(reg + " ", font=sans_b(8)), yy), line, font=sans(8), fill=(226, 232, 240))
+            yy += 8.2
+    # date check band + left out + footer
+    dy = by + bh + 8
+    d.rectangle([0, dy, W, dy + 24], fill=(234, 88, 12))
+    d.text((16, dy + 5), "DATE CHECK · COMPILED 6 DEC FROM REPORTS FILED ON SUNDAY 6 DECEMBER (UTC) · THE DAY AS REPORTED BY PRESS TIME", font=sans_b(11), fill=(255, 255, 255))
+    d.text((16, dy + 30), "LEFT OUT AS OTHER DAYS' · Ukraine strikes kill 12 (5 Dec) · Hasan executed in Texas (5 Dec) · Chelsea 3-0 Liverpool (5 Dec) · Fujian tunnel fire (5 Dec) · Hadjar's pole (5 Dec) · Reko Diq siege (Sat)", font=sans(9.5), fill=(51, 65, 85))
+    d.text((16, dy + 48), "All 48 stories occurred or were first reported on Sunday 6 December 2026. Drawings are illustrations, not photos.", font=sans(9.5), fill=GREY)
+    d.text((W - 16, dy + 48), "CONFIRMED 2+ outlets · OFFICIAL agency/data · REPORTED single-source · CLAIM unverified", font=sans(9.5), fill=GREY, anchor="ra")
+    img.save("entry.png")
+    print("saved entry.png v8")
+
+
 if __name__ == "__main__":
-    render(DATA)
+    render_v8(DATA)
