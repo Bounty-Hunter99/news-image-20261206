@@ -86,15 +86,20 @@ def _flame(cx, cy, s=1.0):
 
 def sc_flame_city(x, y, w, h):
     _sky(x, y, w, h, top=(30, 41, 82), bottom=(71, 55, 40))
-    for i in range(5):
-        bx = x + 8 + i * (w - 16) / 5
-        bh = h * (0.34 + 0.1 * ((i * 7) % 3) / 2)
-        d.rectangle([bx, y + h - bh, bx + (w - 16) / 5 - 4, y + h], fill=(15, 23, 42))
-        for wy in range(3):
-            d.rectangle([bx + 3, y + h - bh + 4 + wy * 9, bx + 7, y + h - bh + 8 + wy * 9], fill=(250, 204, 21))
-    _flame(x + w * 0.62, y + h * 0.5, 1.4)
-    _flame(x + w * 0.3, y + h * 0.58, 1.0)
-    d.ellipse([x + w * 0.78, y + 8, x + w * 0.78 + 12, y + 20], fill=(226, 232, 240))
+    for i in range(7):
+        bx = x + 4 + i * (w - 8) / 7
+        bh = h * (0.3 + 0.12 * ((i * 7) % 3) / 2)
+        d.rectangle([bx, y + h - bh, bx + (w - 8) / 7 - 3, y + h], fill=(15, 23, 42))
+        for wy in range(4):
+            for wx in range(2):
+                if (i + wy + wx) % 3:
+                    d.rectangle([bx + 3 + wx * 6, y + h - bh + 4 + wy * 8, bx + 6 + wx * 6, y + h - bh + 7 + wy * 8], fill=(250, 204, 21))
+    for sx, sy, sr in [(0.62, 0.34, 7), (0.66, 0.26, 9), (0.3, 0.4, 6)]:
+        d.ellipse([x + w * sx - sr, y + h * sy - sr, x + w * sx + sr, y + h * sy + sr], fill=(100, 116, 139))
+    _flame(x + w * 0.62, y + h * 0.5, 1.5)
+    _flame(x + w * 0.3, y + h * 0.58, 1.1)
+    _flame(x + w * 0.82, y + h * 0.62, 0.8)
+    d.ellipse([x + w * 0.86, y + 6, x + w * 0.86 + 11, y + 17], fill=(226, 232, 240))
 
 
 def sc_tanker(x, y, w, h):
@@ -126,7 +131,9 @@ def sc_parliament(x, y, w, h):
     d.ellipse([cx - 13, y + h * 0.3, cx + 13, y + h * 0.3 + 26], outline=RED, width=3, fill=(255, 255, 255))
     d.line([cx, y + h * 0.3 + 13, cx, y + h * 0.3 + 4], fill=RED, width=2)
     d.line([cx, y + h * 0.3 + 13, cx + 7, y + h * 0.3 + 13], fill=INK, width=2)
-    d.text((cx, gy - 4), "61", font=sans_b(11), fill=NAVY, anchor="mm")
+    d.rectangle([x + w * 0.72, gy - 22, x + w * 0.72 + 9, gy], fill=NAVY)
+    d.rectangle([x + w * 0.72 + 12, gy - 22, x + w * 0.72 + 21, gy], fill=RED)
+    d.text((x + w * 0.72 + 10, gy - 26), "27-27", font=sans_b(8.5), fill=NAVY, anchor="mm")
 
 
 def sc_ballot(x, y, w, h):
@@ -135,9 +142,14 @@ def sc_ballot(x, y, w, h):
     for i, c in enumerate(cols):
         bx = x + 12 + i * (w - 24) / 3
         by = y + h * 0.34
-        d.rounded_rectangle([bx, by, bx + (w - 24) / 3 - 6, y + h - 8], 4, fill=c, outline=INK)
+        d.rounded_rectangle([bx, by, bx + (w - 24) / 3 - 6, y + h - 16], 4, fill=c, outline=INK)
         d.ellipse([bx + (w - 24) / 6 - 8, by + 4, bx + (w - 24) / 6 + 8, by + 16], fill=(255, 255, 255), outline=INK)
+        d.text((bx + (w - 24) / 6, by + 26), "●", font=sans(9), fill=(255, 255, 255), anchor="mm")
     d.ellipse([x + w * 0.44, y + 6, x + w * 0.44 + 11, y + 17], fill=(255, 255, 255), outline=INK)
+    for px in (0.18, 0.3, 0.62, 0.74, 0.86):
+        cx = x + w * px
+        d.ellipse([cx - 3, y + h - 14, cx + 3, y + h - 8], fill=INK)
+        d.line([cx, y + h - 8, cx, y + h - 2], fill=INK, width=2)
     d.text((x + w / 2, y + h - 4), "1 MARBLE = 1 VOTE", font=sans_b(8), fill=INK, anchor="mm")
 
 
@@ -149,9 +161,11 @@ def sc_dam(x, y, w, h):
         d.rectangle([x + 14 + i * (w - 28) / 5, gy - h * 0.3, x + 20 + i * (w - 28) / 5, gy - h * 0.12], fill=(148, 163, 184))
     for i in range(2):
         d.arc([x + 6, gy - 12 + i * 6, x + w - 6, gy + 2 + i * 6], 0, 180, fill=(186, 230, 253), width=2)
-    _flame(x + w * 0.7, y + h * 0.3, 1.1)
-    _flame(x + w * 0.3, y + h * 0.22, 0.9)
-    d.line([x + w * 0.1, y + 6, x + w * 0.3, y + h * 0.2], fill=(253, 224, 71), width=2)
+    _flame(x + w * 0.7, y + h * 0.3, 1.2)
+    _flame(x + w * 0.3, y + h * 0.22, 1.0)
+    d.line([x + w * 0.06, y + 4, x + w * 0.3, y + h * 0.2], fill=(253, 224, 71), width=2)
+    d.line([x + w * 0.94, y + 4, x + w * 0.7, y + h * 0.28], fill=(253, 224, 71), width=2)
+    d.ellipse([x + w * 0.08, y + h * 0.12, x + w * 0.08 + 8, y + h * 0.12 + 8], fill=(226, 232, 240))
 
 
 def sc_mine(x, y, w, h):
@@ -339,14 +353,14 @@ def num_badge(x, y, n, color=RED):
 
 def hero_card(x, y, w, h, s, n):
     d.rounded_rectangle([x, y, x + w, y + h], 6, fill=CARD, outline=LINE)
-    SCENES[s["scene"]](x + 4, y + 4, w - 8, 92)
+    SCENES[s["scene"]](x + 4, y + 4, w - 8, 98)
     num_badge(x + 8, y + 8, n)
     if s.get("banner"):
         bf = sans_b(10)
         bw = d.textlength(s["banner"], font=bf) + 12
         d.rectangle([x + w - bw - 4, y + 4, x + w - 4, y + 22], fill=RED)
         d.text((x + w - bw + 2, y + 7), s["banner"], font=bf, fill=(255, 255, 255))
-    cy = y + 102
+    cy = y + 108
     d.text((x + 10, cy), s["region"], font=sans_b(11), fill=RED)
     cy = text_block(x + 10, cy + 15, s["headline"], serif_b(19), INK, w - 20, 21, 3)
     cy = text_block(x + 10, cy + 3, s["summary"], sans(12), INK, w - 20, 14.5, 3)
@@ -516,7 +530,7 @@ DATA = {
         ("227,642", "Cyprus voters, 50 seats (6)"),
         ("5", "tankers ablaze, Iran claims (2)"),
         ("58", "laps, F1 finale 13:00 UTC (5)"),
-        ("2B", "stars in Gaia's new map (11)"),
+        ("27-27", "seats each: Yashar, Likud (3)"),
     ],
     "heroes": [
         {"region": "GAZA STRIP · CONFLICT", "headline": "Israel says Hamas chief killed in Gaza",
@@ -528,7 +542,7 @@ DATA = {
          "why": "A fifth of the world's oil transits Hormuz.", "source": "IRGC via IRNA · AP", "tag": "CLAIM",
          "scene": "tanker", "banner": "5 TANKERS"},
         {"region": "ISRAEL · POLITICS", "headline": "Eisenkot's midnight deadline",
-         "summary": "Mandate ends 23:59 (21:59 GMT). His bloc holds 48 of the 61 seats needed; UTJ and Ra'am hold the fate.",
+         "summary": "Mandate ends 23:59 (21:59 GMT). Six of Bennett's MKs join Yashar: 27 seats, level with Likud; bloc at 48 of 61 needed.",
          "why": "Could end the Netanyahu era.", "source": "NYT · Reuters", "tag": "DEADLINE",
          "scene": "parliament", "banner": "48 / 61"},
         {"region": "THE GAMBIA · ELECTION", "headline": "Barrow stretches marble lead",
@@ -558,14 +572,14 @@ DATA = {
         {"region": "SCIENCE · SPACE", "headline": "Gaia releases map of 2 billion stars",
          "summary": "Half of Gaia's 11-year dataset.", "source": "ESA", "tag": "OFFICIAL",
          "scene": "stars", "banner": "2B STARS"},
-        {"region": "MARKETS · CRYPTO", "headline": "Bitcoin sinks to $44,341",
-         "summary": "Down 25.6% in five days; Ether -15.6%, Dogecoin -21%.", "source": "Market data", "tag": "CONFIRMED",
-         "scene": "chart", "banner": "-25.6%"},
+        {"region": "INDIA · POLITICS", "headline": "7 states ratify women's quota",
+         "summary": "132nd Amendment links seat delimitation to a women's quota.", "source": "TOI", "tag": "SCHEDULED",
+         "scene": "parliament", "banner": "7 STATES"},
     ],
     "pins": [
         (196, 44, RED), (222, 42, RED), (192, 38, RED), (148, 56, GOLD),
         (216, 54, RED), (188, 28, NAVY), (132, 30, TEAL), (176, 24, NAVY),
-        (208, 48, TEAL), (58, 34, NAVY), (250, 18, NAVY), (118, 46, RED),
+        (208, 48, TEAL), (58, 34, NAVY), (250, 18, NAVY), (238, 40, NAVY),
     ],
     "also_title": "ALSO ON SUNDAY 6 DECEMBER",
     "date_short": "6 DEC",
@@ -595,7 +609,7 @@ DATA = {
         ("Britain", "Spy chief: global conflicts are merging", "BBC"),
         ("Cyber", "122 ransomware claims in 48 hours", "RansomLook"),
         ("USA", "Texas plant spews carcinogens", "NYT"),
-        ("Culture", "Stockholm over-55s bar draws lines", "AP"),
+        ("Crypto", "Bitcoin sinks to $44,341, down 25.6%", "Market data"),
     ],
     "datecheck": "DATE CHECK — 6 DEC ONLY: every story happened, was first reported, or is scheduled on Sunday. Left out as earlier news: Fort Hood execution (Sat) · Reko Diq siege ends (Sat) · Fujian tunnel fire (Sat) · US F-16 loss (Fri-Sat) · Billie Holiday pardon (Sat). * Hormuz claim unverified.",
     "footer1": "HOW SURE: CONFIRMED = two or more wires · OFFICIAL = gov't / agency · REPORTED = one named outlet · CLAIM = one side, unverified · SCHEDULED = set for Sunday.",
