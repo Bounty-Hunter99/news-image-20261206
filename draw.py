@@ -169,11 +169,16 @@ def sc_parliament(x, y, w, h):
     d.ellipse([cx - 13, y + h * 0.26, cx + 13, y + h * 0.26 + 26], outline=RED, width=3, fill=(255, 255, 255))
     d.line([cx, y + h * 0.26 + 13, cx, y + h * 0.26 + 4], fill=RED, width=2)
     d.line([cx, y + h * 0.26 + 13, cx + 7, y + h * 0.26 + 13], fill=INK, width=2)
+    for px in (0.2, 0.3, 0.42, 0.55):
+        _person(x + w * px, y + h - 10, 0.8)
+
+
+def sc_knesset(x, y, w, h):
+    sc_parliament(x, y, w, h)
+    gy = y + h - 14
     d.rectangle([x + w * 0.74, gy - 24, x + w * 0.74 + 9, gy], fill=NAVY)
     d.rectangle([x + w * 0.74 + 12, gy - 24, x + w * 0.74 + 21, gy], fill=RED)
     d.text((x + w * 0.74 + 10, gy - 28), "27-27", font=sans_b(8.5), fill=NAVY, anchor="mm")
-    for px in (0.2, 0.3, 0.42, 0.55):
-        _person(x + w * px, y + h - 10, 0.8)
 
 
 def sc_ballot(x, y, w, h):
@@ -423,7 +428,7 @@ SCENES = {
     "f1": sc_f1, "flood": sc_flood, "heat": sc_heat, "stars": sc_stars,
     "chart": sc_chart, "lock": sc_lock, "rocket": sc_rocket, "pill": sc_pill,
     "atom": sc_atom, "tent": sc_tent, "car": sc_car, "ball": sc_ball,
-    "chess": sc_chess, "plane": sc_plane,
+    "chess": sc_chess, "plane": sc_plane, "knesset": sc_knesset,
 }
 
 TAG_COLORS = {
@@ -639,7 +644,7 @@ DATA = {
         {"region": "ISRAEL · POLITICS", "headline": "Eisenkot's midnight deadline",
          "summary": "Six Bennett MKs join Yashar: 27 seats, level with Likud.",
          "why": "Could end the Netanyahu era.", "source": "NYT · Reuters", "tag": "DEADLINE",
-         "scene": "parliament", "banner": "MANDATE ENDS MIDNIGHT"},
+         "scene": "knesset", "banner": "MANDATE ENDS MIDNIGHT"},
     ],
     "smalls": [
         {"region": "THE GAMBIA · ELECTION", "headline": "Barrow stretches marble lead",
