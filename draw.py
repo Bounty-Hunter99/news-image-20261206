@@ -384,9 +384,9 @@ def hero_card(x, y, w, h, s, n):
     d.text((x + w / 2, y + 111), s["banner"], font=sans_b(12.5), fill=(255, 255, 255), anchor="mm")
     cy = y + 128
     d.text((x + 10, cy), s["region"], font=sans_b(11), fill=RED)
-    cy = text_block(x + 10, cy + 15, s["headline"], serif_b(19), INK, w - 20, 21, 2)
-    text_block(x + 10, cy + 3, s["summary"], sans(12), INK, w - 20, 14.5, 2)
-    wy = y + h - 54
+    cy = text_block(x + 10, cy + 15, s["headline"], serif_b(19), INK, w - 20, 20, 2)
+    text_block(x + 10, cy + 3, s["summary"], sans(12), INK, w - 20, 13.5, 2)
+    wy = y + h - 46
     d.line([x + 10, wy, x + 10, wy + 26], fill=RED, width=3)
     text_block(x + 16, wy, "WHY IT MATTERS " + s["why"], sans(11.5), INK, w - 26, 13.5, 2)
     d.text((x + 10, y + h - 18), s["source"], font=sans(10.5), fill=GREY)
@@ -485,15 +485,15 @@ def render(data):
     heroes = data["heroes"]
     hw = (W - 48 - (len(heroes) - 1) * 8) / len(heroes)
     for i, s in enumerate(heroes):
-        hero_card(24 + i * (hw + 8), hy, hw, 252, s, i + 1)
+        hero_card(24 + i * (hw + 8), hy, hw, 262, s, i + 1)
 
     # smalls
     smalls = data["smalls"]
     cols = 6 if len(smalls) > 8 else 4
     rows = (len(smalls) + cols - 1) // cols
     sw2 = (W - 48 - (cols - 1) * 8) / cols
-    shy = hy + 260
-    shh = 118
+    shy = hy + 270
+    shh = 112
     for i, s in enumerate(smalls):
         small_card(24 + (i % cols) * (sw2 + 8), shy + (i // cols) * (shh + 8), sw2, shh, s, len(heroes) + i + 1)
 
@@ -560,15 +560,15 @@ DATA = {
     ],
     "heroes": [
         {"region": "GAZA STRIP · CONFLICT", "headline": "Israel says Hamas chief killed in Gaza",
-         "summary": "Strike on al-Quds Tower at dawn: 4 killed, 9 wounded. Israel names chief Nafez Sabih.",
+         "summary": "Al-Quds Tower strike at dawn. Israel names chief Nafez Sabih.",
          "why": "Tests the US-brokered ceasefire.", "source": "AP · Al Jazeera — 6 Dec", "tag": "CONFIRMED",
          "scene": "flame", "banner": "4 KILLED · 9 WOUNDED"},
         {"region": "GULF · STRAIT OF HORMUZ", "headline": "Iran claims five tankers ablaze",
-         "summary": "IRGC: ships ran crude on 'unauthorised routes'. Desh Viraat hit off Fujairah; all 33 crew safe.",
+         "summary": "Desh Viraat hit off Fujairah; all 33 crew safe.",
          "why": "A fifth of the world's oil transits Hormuz.", "source": "IRGC via IRNA · AP", "tag": "CLAIM",
          "scene": "tanker", "banner": "5 TANKERS ABLAZE"},
         {"region": "ISRAEL · POLITICS", "headline": "Eisenkot's midnight deadline",
-         "summary": "Mandate ends 23:59 (21:59 GMT). Six Bennett MKs join Yashar: 27 seats, level with Likud; bloc at 48 of 61.",
+         "summary": "Six Bennett MKs join Yashar: 27 seats, level with Likud.",
          "why": "Could end the Netanyahu era.", "source": "NYT · Reuters", "tag": "DEADLINE",
          "scene": "parliament", "banner": "MANDATE ENDS MIDNIGHT"},
     ],
