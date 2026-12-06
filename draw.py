@@ -226,6 +226,7 @@ def draw_map(x, y, pins, counts):
     d.text((x + 8, y + 5), "WHERE IT HAPPENED", font=sans_b(10.5), fill=NAVY)
     for pts, label in CONTINENTS:
         d.polygon([(x + 4 + px, y + 14 + py * 0.78) for px, py in pts], fill=(187, 247, 208), outline=TEAL)
+    d.line([x + 6, y + 56, x + 302, y + 56], fill=(147, 197, 253), width=1)
     for px, py, color in pins:
         cx, cy = x + 4 + px, y + 14 + py * 0.78
         d.ellipse([cx - 3.5, cy - 3.5, cx + 3.5, cy + 3.5], fill=color, outline=(255, 255, 255))
@@ -240,21 +241,26 @@ def draw_timeline(x, y, w, bands):
     for i, (label, text) in enumerate(bands):
         bx = ax0 + i * (ax1 - ax0) / 6
         d.line([bx, ay - 4, bx, ay + 4], fill=INK, width=2)
+        d.ellipse([bx + 8, ay - 3, bx + 14, ay + 3], fill=RED)
         d.text((bx - 12, ay + 7), label, font=sans_b(9.5), fill=RED)
         text_block(bx - 12, ay + 20, text, sans(9.5), INK, (ax1 - ax0) / 6 - 4, 11, 4)
     d.text((ax1 - 14, ay + 7), "24", font=sans_b(9.5), fill=RED)
 
 
-def draw_datecheck(x, y, w, day_line):
+def draw_datecheck(x, y, w, day_line, sentence):
     d.rounded_rectangle([x, y, x + w, y + 104], 6, fill=(254, 249, 195), outline=GOLD, width=2)
     d.text((x + 8, y + 5), "DATE CHECK ✓", font=sans_b(11), fill=GOLD)
+    sc_clock(x + w - 42, y + 4)
     text_block(x + 8, y + 23, day_line, sans_b(11.5), INK, w - 16, 14, 2)
-    text_block(x + 8, y + 52, "Every story happened or was first reported on this date. Nothing from an earlier day is shown as this day's news.", sans(10.5), GREY, w - 16, 13, 4)
+    text_block(x + 8, y + 52, sentence, sans(10.5), INK, w - 16, 12.5, 3)
+    d.text((x + 8, y + 90), "Sources named on every card.", font=sans(9.5), fill=GREY)
 
 
 def lead_scene_big(kind, x, y, w, h):
     """Big lead illustration inside panel (x, y, w, h)."""
     d.ellipse([x + w - 34, y + 8, x + w - 10, y + 32], fill=GOLD)
+    for cx, cy in [(x + 22, y + 14), (x + 52, y + 10), (x + 96, y + 16)]:
+        d.ellipse([cx, cy, cx + 22, cy + 9], fill=(255, 255, 255))
     gy = y + h - 14
     d.line([x + 6, gy, x + w - 6, gy], fill=NAVY, width=2)
     if kind == "parliament":
@@ -263,17 +269,24 @@ def lead_scene_big(kind, x, y, w, h):
         for i in range(6):
             d.rectangle([bx + 8 + i * 17, gy - 26, bx + 13 + i * 17, gy], fill=NAVY)
         d.polygon([(bx - 6, gy - 34), (bx + 55, gy - 58), (bx + 116, gy - 34)], fill=(255, 255, 255))
+        d.line([bx + 55, gy - 58, bx + 55, gy - 72], fill=INK, width=2)
+        d.polygon([(bx + 55, gy - 72), (bx + 68, gy - 68), (bx + 55, gy - 64)], fill=RED)
         d.ellipse([bx + 86, gy - 86, bx + 112, gy - 60], outline=RED, width=3)
         d.line([bx + 99, gy - 73, bx + 99, gy - 82], fill=RED, width=3)
         d.line([bx + 99, gy - 73, bx + 106, gy - 73], fill=INK, width=2)
+        for px in (bx + 16, bx + 34, bx + 72, bx + 92):
+            d.ellipse([px, gy - 8, px + 5, gy - 3], fill=INK)
     elif kind == "dam":
         d.rectangle([x + 10, gy - 52, x + w - 10, gy - 40], fill=GREY)
         for i in range(5):
             d.rectangle([x + 18 + i * 28, gy - 40, x + 26 + i * 28, gy - 22], fill=GREY)
         for i in range(2):
             d.arc([x + 8, gy - 24 + i * 9, x + w - 8, gy - 6 + i * 9], 0, 180, fill=TEAL, width=3)
+        for sx in (x + 30, x + 70, x + 120):
+            d.line([sx, gy - 16, sx + 8, gy - 16], fill=(255, 255, 255), width=2)
         d.polygon([(x + w - 40, gy - 78), (x + w - 30, gy - 60), (x + w - 50, gy - 60)], fill=RED)
         d.polygon([(x + 30, gy - 84), (x + 38, gy - 70), (x + 22, gy - 70)], fill=RED)
+        d.ellipse([x + 52, gy - 66, x + 62, gy - 56], fill=RED)
     else:
         SCENES[kind](x + w // 2 - 17, y + h // 2 - 16)
 
@@ -285,7 +298,8 @@ def card(x, y, w, h, region, color, headline, summary, source, scene):
     hy = text_block(x + 10, y + 31, headline, serif_b(16.5), INK, w - 92, 18.5, 2)
     text_block(x + 10, hy + 2, summary, sans(12), GREY, w - 88, 14, 2)
     sx, sy = x + w - 76, y + h - 52
-    d.rounded_rectangle([sx, sy, sx + 66, sy + 42], 5, fill=PANEL, outline=LINE)
+    d.rounded_rectangle([sx, sy, sx + 66, sy + 42], 5, fill=(219, 234, 254), outline=LINE)
+    d.rectangle([sx + 2, sy + 30, sx + 64, sy + 40], fill=PANEL)
     SCENES[scene](sx + 16, sy + 5)
 
 
@@ -295,13 +309,15 @@ def render(data):
     centered(16, "THE WORLD IN ONE DAY", serif_b(50), INK)
     centered(74, data["date_caps"], sans_b(24), RED)
     centered(104, data["strap"], sans(14), GREY)
+    d.rounded_rectangle([W - 150, 18, W - 24, 40], 4, fill=RED)
+    d.text((W - 140, 22), "FINAL EDITION", font=sans_b(12), fill=(255, 255, 255))
     d.line([24, 128, W - 24, 128], fill=INK, width=3)
 
     # map + timeline + date check band
     by = 138
     draw_map(24, by, data["pins"], data["map_counts"])
     draw_timeline(344, by, 404, data["bands"])
-    draw_datecheck(760, by, 240, data["day_line"])
+    draw_datecheck(760, by, 240, data["day_line"], data["day_sentence"])
 
     # lead row
     ly = by + 114
@@ -335,9 +351,10 @@ def render(data):
     d.text((24, ay + 6), data["also_title"], font=sans_b(15), fill=INK)
     col_w = (W - 48 - 16) // 2
     rows = (len(data["also"]) + 1) // 2
+    spacing = 15 if rows <= 11 else 14.2
     for i, (region, text) in enumerate(data["also"]):
         x = 24 + (i // rows) * (col_w + 16)
-        y = ay + 29 + (i % rows) * 15
+        y = ay + 29 + (i % rows) * spacing
         d.text((x, y), region, font=sans_b(10.5), fill=RED)
         rw = d.textlength(region, font=sans_b(10.5)) + 8
         text_block(x + rw, y - 1, text, sans(11), INK, col_w - rw, 13, 1)
@@ -356,8 +373,9 @@ def render(data):
 # Kompas, Autosport, IEC Gambia count, market data — all 6 Dec 2026.
 DATA = {
     "date_caps": "S U N D A Y  ·  6  D E C E M B E R  2 0 2 6",
-    "strap": "34 dated & sourced stories · 13 drawn scenes · 6 continents + space · politics, war, science, sport, markets",
+    "strap": "35 dated & sourced stories · 13 drawn scenes · 6 continents + space · politics, war, science, sport, markets",
     "day_line": "Sunday 6 December 2026 — the day this page sums up.",
+    "day_sentence": "A day of deadlines and counts: Israel's midnight clock, Gambia's marble count, a last-lap F1 steal — and 62 dead in Papua.",
     "pins": [
         (52, 34, RED), (70, 84, GOLD), (152, 28, NAVY), (158, 62, GOLD),
         (196, 30, RED), (206, 44, RED), (238, 52, TEAL), (262, 84, TEAL),
@@ -441,6 +459,7 @@ DATA = {
         ("CYBER", "122 ransomware claims recorded in 48 hours"),
         ("USA", "Texas plant exempted from rules spews carcinogens"),
         ("HEALTH", "Iran flu cases pass warning threshold in provinces"),
+        ("CULTURE", "Stockholm bar for over-55s draws lines out the door"),
     ],
     "footer": "Every story happened or was first reported on Sunday 6 December 2026 · Sources: NYT, Reuters, AP, Kompas, ESA, IEC",
 }
