@@ -173,7 +173,6 @@ def sc_gavel(x, y, w, h):
     for px in (0.28, 0.36, 0.44):
         d.ellipse([x + w * px, gy - 16, x + w * px + 5, gy - 11], fill=INK)
         d.line([x + w * px + 2, gy - 11, x + w * px + 2, gy - 5], fill=INK, width=2)
-    d.text((x + w / 2, y + 10), "FORT HOOD · TEXAS", font=sans_b(9), fill=NAVY, anchor="mm")
 
 
 def sc_f1(x, y, w, h):
@@ -425,13 +424,13 @@ def render(data):
 
     # UTC strip
     d.rectangle([0, 118, W, 144], fill=RED)
-    d.text((24, 124), data["utc_label"], font=sans_b(12), fill=(255, 255, 255))
-    ux = 150
+    d.text((24, 124), data["utc_label"], font=sans_b(11.5), fill=(255, 255, 255))
+    ux = 142
     for t, label in data["utc"]:
-        d.text((ux, 124), t, font=sans_b(12), fill=(254, 226, 226))
-        ux += d.textlength(t, font=sans_b(12)) + 6
-        d.text((ux, 124), label, font=sans(12), fill=(255, 255, 255))
-        ux += d.textlength(label, font=sans(12)) + 18
+        d.text((ux, 124), t, font=sans_b(11.5), fill=(254, 226, 226))
+        ux += d.textlength(t, font=sans_b(11.5)) + 5
+        d.text((ux, 124), label, font=sans(11.5), fill=(255, 255, 255))
+        ux += d.textlength(label, font=sans(11.5)) + 14
 
     # stats row
     sy = 150
