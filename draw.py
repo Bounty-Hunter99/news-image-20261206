@@ -323,12 +323,37 @@ def sc_ball(x, y, w, h):
     d.polygon([(x + w * 0.42 + 9, y + h * 0.3 + 6), (x + w * 0.42 + 14, y + h * 0.3 + 11), (x + w * 0.42 + 4, y + h * 0.3 + 11)], fill=INK)
 
 
+def sc_chess(x, y, w, h):
+    _sky(x, y, w, h, top=(254, 249, 195), bottom=SAND)
+    bx, by = x + w * 0.22, y + h * 0.3
+    sq = (w * 0.56) / 4
+    for i in range(4):
+        for j in range(3):
+            d.rectangle([bx + i * sq, by + j * sq * 0.7, bx + (i + 1) * sq, by + (j + 1) * sq * 0.7], fill=INK if (i + j) % 2 else (255, 255, 255))
+    d.text((x + w * 0.3, y + h * 0.42), "♞", font=sans_b(16), fill=RED)
+    d.text((x + w * 0.62, y + h * 0.42), "♟", font=sans_b(16), fill=NAVY)
+    d.text((x + w / 2, y + 10), "5½–3½", font=sans_b(11), fill=NAVY, anchor="mm")
+
+
+def sc_plane(x, y, w, h):
+    _sky(x, y, w, h, top=(191, 219, 254), bottom=(255, 255, 255))
+    cx, cy = x + w * 0.5, y + h * 0.45
+    d.polygon([(cx - 26, cy + 4), (cx + 24, cy + 4), (cx + 30, cy - 2), (cx - 14, cy - 2)], fill=(226, 232, 240), outline=INK)
+    d.polygon([(cx - 4, cy - 2), (cx + 8, cy - 14), (cx + 14, cy - 2)], fill=RED)
+    d.polygon([(cx - 24, cy - 2), (cx - 30, cy - 12), (cx - 18, cy - 2)], fill=NAVY)
+    for i in range(4):
+        d.ellipse([cx - 12 + i * 8, cy, cx - 9 + i * 8, cy + 3], fill=NAVY)
+    d.line([x + 8, y + h - 8, x + w - 8, y + h - 8], fill=GREY, width=2)
+    d.text((x + w / 2, y + h - 4), "5–10 DEC", font=sans_b(8), fill=RED, anchor="mm")
+
+
 SCENES = {
     "flame": sc_flame_city, "tanker": sc_tanker, "parliament": sc_parliament,
     "ballot": sc_ballot, "dam": sc_dam, "mine": sc_mine, "gavel": sc_gavel,
     "f1": sc_f1, "flood": sc_flood, "heat": sc_heat, "stars": sc_stars,
     "chart": sc_chart, "lock": sc_lock, "rocket": sc_rocket, "pill": sc_pill,
     "atom": sc_atom, "tent": sc_tent, "car": sc_car, "ball": sc_ball,
+    "chess": sc_chess, "plane": sc_plane,
 }
 
 TAG_COLORS = {
@@ -353,19 +378,17 @@ def num_badge(x, y, n, color=RED):
 
 def hero_card(x, y, w, h, s, n):
     d.rounded_rectangle([x, y, x + w, y + h], 6, fill=CARD, outline=LINE)
-    SCENES[s["scene"]](x + 4, y + 4, w - 8, 98)
+    SCENES[s["scene"]](x + 4, y + 4, w - 8, 96)
     num_badge(x + 8, y + 8, n)
-    if s.get("banner"):
-        bf = sans_b(10)
-        bw = d.textlength(s["banner"], font=bf) + 12
-        d.rectangle([x + w - bw - 4, y + 4, x + w - 4, y + 22], fill=RED)
-        d.text((x + w - bw + 2, y + 7), s["banner"], font=bf, fill=(255, 255, 255))
-    cy = y + 108
+    d.rectangle([x + 4, y + 100, x + w - 4, y + 122], fill=RED)
+    d.text((x + w / 2, y + 111), s["banner"], font=sans_b(12.5), fill=(255, 255, 255), anchor="mm")
+    cy = y + 128
     d.text((x + 10, cy), s["region"], font=sans_b(11), fill=RED)
-    cy = text_block(x + 10, cy + 15, s["headline"], serif_b(19), INK, w - 20, 21, 3)
-    cy = text_block(x + 10, cy + 3, s["summary"], sans(12), INK, w - 20, 14.5, 3)
-    d.line([x + 10, cy + 4, x + 10, cy + 30], fill=RED, width=3)
-    text_block(x + 16, cy + 4, "WHY IT MATTERS " + s["why"], sans(11.5), INK, w - 26, 13.5, 2)
+    cy = text_block(x + 10, cy + 15, s["headline"], serif_b(19), INK, w - 20, 21, 2)
+    text_block(x + 10, cy + 3, s["summary"], sans(12), INK, w - 20, 14.5, 2)
+    wy = y + h - 54
+    d.line([x + 10, wy, x + 10, wy + 26], fill=RED, width=3)
+    text_block(x + 16, wy, "WHY IT MATTERS " + s["why"], sans(11.5), INK, w - 26, 13.5, 2)
     d.text((x + 10, y + h - 18), s["source"], font=sans(10.5), fill=GREY)
     tw = d.textlength(s["tag"], font=sans_b(9)) + 10
     tag(x + w - tw - 8, y + h - 20, s["tag"])
@@ -400,7 +423,7 @@ CONTINENTS = [
 ]
 
 
-def draw_map(x, y, w, h, pins):
+def draw_map(x, y, w, h, pins, labels=()):
     d.rounded_rectangle([x, y, x + w, y + h], 6, fill=(219, 234, 254), outline=LINE)
     d.text((x + 8, y + 5), "WHERE IT HAPPENED", font=sans_b(11), fill=NAVY)
     d.text((x + w - 8 - d.textlength("pins = story numbers", font=sans(9)), y + 7), "pins = story numbers", font=sans(9), fill=GREY)
@@ -411,6 +434,8 @@ def draw_map(x, y, w, h, pins):
         cx, cy = x + 4 + px * sx, y + 22 + py * sy
         d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=color, outline=(255, 255, 255))
         d.text((cx, cy), str(i + 1), font=sans_b(8.5), fill=(255, 255, 255), anchor="mm")
+    for px, py, label in labels:
+        d.text((x + 4 + px * sx, y + 22 + py * sy), label, font=sans_b(8), fill=NAVY)
     # Middle East zoom inset
     zx, zy, zw, zh = x + w - 118, y + h - 74, 110, 66
     d.rounded_rectangle([zx, zy, zx + zw, zy + zh], 4, fill=(254, 249, 195), outline=GOLD)
@@ -464,18 +489,18 @@ def render(data):
 
     # smalls
     smalls = data["smalls"]
-    cols = 5 if len(smalls) > 8 else 4
+    cols = 6 if len(smalls) > 8 else 4
     rows = (len(smalls) + cols - 1) // cols
     sw2 = (W - 48 - (cols - 1) * 8) / cols
     shy = hy + 260
-    shh = 122
+    shh = 118
     for i, s in enumerate(smalls):
         small_card(24 + (i % cols) * (sw2 + 8), shy + (i // cols) * (shh + 8), sw2, shh, s, len(heroes) + i + 1)
 
     # bottom: map + also
     by = shy + rows * (shh + 8) + 2
     bh = 928 - by
-    draw_map(24, by, 372, bh, data["pins"])
+    draw_map(24, by, 372, bh, data["pins"], data.get("labels", ()) )
     ax = 404
     d.rounded_rectangle([ax, by, W - 24, by + bh], 6, fill=NAVY)
     d.text((ax + 10, by + 6), data["also_title"], font=sans_b(13), fill=(250, 204, 21))
@@ -487,11 +512,11 @@ def render(data):
         x = ax + 10 + (i // arows) * colw
         y = by + 28 + (i % arows) * ((bh - 34) / arows)
         n = len(heroes) + len(smalls) + i + 1
-        d.text((x, y), str(n), font=sans_b(10.5), fill=(250, 204, 21))
-        rw = d.textlength(str(n), font=sans_b(10.5)) + 5
-        d.text((x + rw, y), region, font=sans_b(10), fill=(147, 197, 253))
-        rw += d.textlength(region, font=sans_b(10)) + 5
-        text_block(x + rw, y - 1, text + " " + src, sans(10.5), (255, 255, 255), colw - rw - 4, 11, 1)
+        d.text((x, y), str(n), font=sans_b(9.5), fill=(250, 204, 21))
+        rw = d.textlength(str(n), font=sans_b(9.5)) + 4
+        d.text((x + rw, y), region, font=sans_b(9), fill=(147, 197, 253))
+        rw += d.textlength(region, font=sans_b(9)) + 4
+        text_block(x + rw, y - 1, text + " " + src, sans(9.5), (255, 255, 255), colw - rw - 4, 10, 1)
 
     # date check
     d.rounded_rectangle([24, 934, W - 24, 976], 5, fill=(254, 249, 195), outline=RED, width=2)
@@ -507,113 +532,131 @@ def render(data):
 
 # ---- DATA: Sunday 6 December 2026 ----
 # Sources: NYT, Reuters/AP wires, Doha Forum reports, IEC Gambia
-# count, Autosport, ESA, Al Jazeera, market data — all 6 Dec 2026.
+# count, Autosport, ESA, Al Jazeera, FIDE, market data — 6 Dec 2026.
 DATA = {
     "kicker": "THE WORLD IN ONE DAY · EVERY STORY DATED 6 DEC 2026 · TIMES UTC",
     "date_title": "Sunday 6 December 2026",
     "subhead": "Hamas chief struck · Eisenkot's midnight deadline · Gambia counts marbles · Verstappen steals the finale",
     "box_top": "DATED STORIES",
-    "box_big": "38",
-    "box_bottom": "6 CONTINENTS · 10 FIELDS",
+    "box_big": "48",
+    "box_bottom": "6 CONTINENTS · 13 FIELDS",
     "box_note": "all dated 6 Dec",
     "utc_label": "SUNDAY IN UTC",
     "utc": [
-        ("00:21", "Azores flood videos"),
-        ("08:27", "Gambia 21/53 counted"),
+        ("00:21", "Azores floods"),
+        ("02:36", "CIA on Russia"),
+        ("03:00", "Gambia 18.9% in"),
         ("13:00", "F1 lights out"),
+        ("14:00", "Chess Game 10"),
         ("21:59", "Eisenkot due"),
-        ("02:00 Mon", "Wall St 23/5 starts"),
     ],
     "stats": [
         ("48/61", "Eisenkot seats needed (3)"),
-        ("55.6%", "Barrow share, 21 of 53 in (4)"),
-        ("227,642", "Cyprus voters, 50 seats (6)"),
+        ("49.0%", "Barrow leads, 18.9% in (4)"),
+        ("227,642", "Cyprus voters, 50 seats (9)"),
         ("5", "tankers ablaze, Iran claims (2)"),
-        ("58", "laps, F1 finale 13:00 UTC (5)"),
-        ("27-27", "seats each: Yashar, Likud (3)"),
+        ("45°C", "S. Australia heat (15)"),
+        ("58", "laps, F1 finale 13:00 UTC (6)"),
     ],
     "heroes": [
         {"region": "GAZA STRIP · CONFLICT", "headline": "Israel says Hamas chief killed in Gaza",
-         "summary": "The IDF announced the killing of Hamas's military chief amid continued strikes on Gaza.",
-         "why": "Tests the US-brokered ceasefire.", "source": "IDF · Reuters — 6 Dec", "tag": "REPORTED",
-         "scene": "flame", "banner": "STRIKE CLAIMED"},
+         "summary": "Strike on al-Quds Tower at dawn: 4 killed, 9 wounded. Israel names chief Nafez Sabih.",
+         "why": "Tests the US-brokered ceasefire.", "source": "AP · Al Jazeera — 6 Dec", "tag": "CONFIRMED",
+         "scene": "flame", "banner": "4 KILLED · 9 WOUNDED"},
         {"region": "GULF · STRAIT OF HORMUZ", "headline": "Iran claims five tankers ablaze",
-         "summary": "IRGC says ships burned on 'unauthorised routes'; a U.S. F-16 loss near the strait is probed for friendly fire.",
+         "summary": "IRGC: ships ran crude on 'unauthorised routes'. Desh Viraat hit off Fujairah; all 33 crew safe.",
          "why": "A fifth of the world's oil transits Hormuz.", "source": "IRGC via IRNA · AP", "tag": "CLAIM",
-         "scene": "tanker", "banner": "5 TANKERS"},
+         "scene": "tanker", "banner": "5 TANKERS ABLAZE"},
         {"region": "ISRAEL · POLITICS", "headline": "Eisenkot's midnight deadline",
-         "summary": "Mandate ends 23:59 (21:59 GMT). Six of Bennett's MKs join Yashar: 27 seats, level with Likud; bloc at 48 of 61 needed.",
+         "summary": "Mandate ends 23:59 (21:59 GMT). Six Bennett MKs join Yashar: 27 seats, level with Likud; bloc at 48 of 61.",
          "why": "Could end the Netanyahu era.", "source": "NYT · Reuters", "tag": "DEADLINE",
-         "scene": "parliament", "banner": "48 / 61"},
-        {"region": "THE GAMBIA · ELECTION", "headline": "Barrow stretches marble lead",
-         "summary": "21 of 53 constituencies in by 08:27 GMT: Barrow 55.6%, Darboe 27.9%. One marble per voter, dropped in a drum.",
-         "why": "A third term is within reach.", "source": "IEC sheets · AP", "tag": "COUNTING",
-         "scene": "ballot", "banner": "1 MARBLE = 1 VOTE"},
+         "scene": "parliament", "banner": "MANDATE ENDS MIDNIGHT"},
     ],
     "smalls": [
-        {"region": "UAE · MOTOR RACING", "headline": "Verstappen steals Abu Dhabi finale",
-         "summary": "Penultimate-lap pass on Piastri.", "source": "Autosport", "tag": "CONFIRMED",
-         "scene": "f1", "banner": "58 LAPS"},
-        {"region": "NORTHERN CYPRUS · VOTE", "headline": "227,642 vote for 50 seats",
-         "summary": "First joint parliamentary + local poll, 08:00-18:00 local.", "source": "CNA · Anadolu", "tag": "TODAY",
-         "scene": "ballot", "banner": "227,642"},
-        {"region": "EUROPE · PORTUGAL", "headline": "Floods sweep cars through Azores streets",
-         "summary": "Rain swamps São Miguel; five hurt.", "source": "Al Jazeera 00:21 UTC", "tag": "CONFIRMED",
-         "scene": "flood", "banner": "SÃO MIGUEL"},
-        {"region": "RUSSIA · UKRAINE WAR", "headline": "12 dead as strikes hit Kaniv dam",
-         "summary": "CIA: no peace before spring 2027.", "source": "Reuters", "tag": "CONFIRMED",
-         "scene": "dam", "banner": "12 KILLED"},
-        {"region": "QATAR · DIPLOMACY", "headline": "Doha Forum: Iran says talks still possible",
-         "summary": "Araghchi: Hormuz offer stands.", "source": "AP · IRNA", "tag": "REPORTED",
-         "scene": "parliament", "banner": "126 COUNTRIES"},
+        {"region": "THE GAMBIA · ELECTION", "headline": "Barrow stretches marble lead",
+         "summary": "49.0%, 18.9% in at 03:00.", "source": "IEC · AP", "tag": "COUNTING",
+         "scene": "ballot", "banner": "MARBLES COUNTED"},
         {"region": "UNITED STATES · MARKETS", "headline": "Wall Street goes 23 hours tonight",
          "summary": "Five exchanges, from 21:00 ET.", "source": "Nasdaq · Reuters", "tag": "SCHEDULED",
          "scene": "chart", "banner": "23 HOURS"},
-        {"region": "SCIENCE · SPACE", "headline": "Gaia releases map of 2 billion stars",
-         "summary": "Half of Gaia's 11-year dataset.", "source": "ESA", "tag": "OFFICIAL",
-         "scene": "stars", "banner": "2B STARS"},
-        {"region": "INDIA · POLITICS", "headline": "7 states ratify women's quota",
-         "summary": "132nd Amendment links seat delimitation to a women's quota.", "source": "TOI", "tag": "SCHEDULED",
-         "scene": "parliament", "banner": "7 STATES"},
+        {"region": "UAE · MOTOR RACING", "headline": "Verstappen steals Abu Dhabi finale",
+         "summary": "Penultimate-lap pass on Piastri.", "source": "Autosport", "tag": "CONFIRMED",
+         "scene": "f1", "banner": "58 LAPS"},
+        {"region": "EUROPE · PORTUGAL", "headline": "Floods sweep cars through Azores streets",
+         "summary": "Rain swamps São Miguel; five hurt.", "source": "Al Jazeera 00:21", "tag": "CONFIRMED",
+         "scene": "flood", "banner": "CARS SWEPT AWAY"},
+        {"region": "RUSSIA · UKRAINE WAR", "headline": "Ukraine hits missile-fuel plant",
+         "summary": "Redkino plant in Tver; Kaniv dam hit.", "source": "Kyiv Independent", "tag": "REPORTED",
+         "scene": "dam", "banner": "10+ BLASTS"},
+        {"region": "NORTHERN CYPRUS · VOTE", "headline": "227,642 vote for 50 seats",
+         "summary": "Joint poll, 08:00-18:00 local.", "source": "CNA · Anadolu", "tag": "TODAY",
+         "scene": "ballot", "banner": "227,642"},
+        {"region": "QATAR · DIPLOMACY", "headline": "Doha Forum closes Sunday",
+         "summary": "6,750 participants, 126 countries.", "source": "Doha Forum · CCTV", "tag": "TODAY",
+         "scene": "parliament", "banner": "DAY 2 OF 2"},
+        {"region": "SWITZERLAND · CHESS", "headline": "Sindarov closes in on world title",
+         "summary": "Leads Gukesh 5.5-3.5; Game 10 today.", "source": "FIDE · Guardian", "tag": "TODAY",
+         "scene": "chess", "banner": "GAME 10 · 14:00"},
+        {"region": "US · COLLEGE FOOTBALL", "headline": "Georgia take 3rd SEC title in row",
+         "summary": "34-17 over Texas.", "source": "Yahoo Sports", "tag": "CONFIRMED",
+         "scene": "ball", "banner": "GEORGIA 34-17"},
+        {"region": "GAZA · WEATHER", "headline": "Storms flood Gaza's tent camps",
+         "summary": "220,000 displaced.", "source": "Anadolu · TRT", "tag": "REPORTED",
+         "scene": "tent", "banner": "103,000 TENTS"},
+        {"region": "CHINA · SPACE", "headline": "US: China tested a space weapon",
+         "summary": "Interceptor test revealed.", "source": "NYT · Reuters", "tag": "REPORTED",
+         "scene": "rocket", "banner": "SATELLITE VS MISSILE"},
+        {"region": "AUSTRALIA · HEAT", "headline": "Inland bakes above 40°C",
+         "summary": "45°C in S. Australia.", "source": "ABC · BoM", "tag": "OFFICIAL",
+         "scene": "heat", "banner": "40°C+ HEAT ALERT"},
     ],
     "pins": [
         (196, 44, RED), (222, 42, RED), (192, 38, RED), (148, 56, GOLD),
-        (216, 54, RED), (188, 28, NAVY), (132, 30, TEAL), (176, 24, NAVY),
-        (208, 48, TEAL), (58, 34, NAVY), (250, 18, NAVY), (238, 40, NAVY),
+        (58, 34, NAVY), (216, 54, RED), (132, 30, TEAL), (176, 24, NAVY),
+        (188, 28, NAVY), (208, 48, TEAL), (158, 24, NAVY), (52, 40, NAVY),
+        (194, 52, TEAL), (250, 18, NAVY), (268, 88, TEAL),
     ],
+    "labels": [(172, 60, "ISRAEL"), (228, 52, "HORMUZ"), (30, 24, "NEW YORK"), (250, 96, "SYDNEY")],
     "also_title": "ALSO ON SUNDAY 6 DECEMBER",
     "date_short": "6 DEC",
     "also": [
+        ("India", "7 states ratify women's quota", "TOI"),
+        ("Science", "Gaia releases map of 2 billion stars", "ESA"),
+        ("Crypto", "Bitcoin sinks to $44,341, down 25.6%", "Market data"),
         ("USA", "Schumer to retire in 2028", "NYT"),
-        ("Tech", "AI models found encryption flaws; no immediate threat", "FT"),
-        ("Australia", "Inland bakes above 40°C", "ABC"),
-        ("Venezuela", "Machado convoy attacked, unhurt", "AP"),
-        ("Lebanon", "Hezbollah backers protest in Beirut", "AP"),
-        ("India", "7 states ratify women's quota amendment", "TOI"),
+        ("Tech", "AI models found encryption flaws", "FT"),
+        ("Lebanon", "Hezbollah vows protests; PM: 'acts of war'", "WaPo"),
         ("S. China Sea", "Water-cannon clash; US rebukes China", "Reuters"),
-        ("India", "Congress leads Ladakh 8-council count, 71.85%", "TOI"),
+        ("India", "Congress leads Ladakh count, 71.85%", "TOI"),
         ("USA", "6,000 jobs lost in Nov; Fed to raise", "NYT"),
         ("Congo", "Ebola deaths pass 6,000", "Africa CDC"),
-        ("Brazil", "President Lula undergoes successful surgery", "AP"),
+        ("Brazil", "President Lula undergoes surgery", "AP"),
         ("China", "Tunnel blaze kills 26", "AP"),
         ("Iran", "Women get motorcycle licences", "IRNA"),
-        ("Senegal", "President visits families after Bargny tragedy", "AP"),
-        ("Channel", "Three migrants dead in two days of crossings", "BBC"),
+        ("Senegal", "President visits Bargny families", "AP"),
+        ("Channel", "Three migrants dead in two days", "BBC"),
         ("Culture", "Buffett laid to rest in Omaha", "AP"),
-        ("Climate", "El Niño weakens a key defence against warming", "Reuters"),
-        ("Tech", "Congress grills Nvidia's Huang over China laws", "NYT"),
+        ("Climate", "El Niño weakens warming defence", "Reuters"),
+        ("Tech", "Congress grills Nvidia's Huang", "NYT"),
         ("Philippines", "Witness: Duterte ran Davao police", "AP"),
         ("Sport", "Celtics reach NBA Cup semi-finals", "AP"),
         ("Yemen", "Houthis threaten Riyadh towers", "AP"),
         ("France", "Tourist visas for Russians halved", "AFP"),
-        ("Britain", "Spy chief: global conflicts are merging", "BBC"),
+        ("Britain", "Spy chief: conflicts are merging", "BBC"),
         ("Cyber", "122 ransomware claims in 48 hours", "RansomLook"),
         ("USA", "Texas plant spews carcinogens", "NYT"),
-        ("Crypto", "Bitcoin sinks to $44,341, down 25.6%", "Market data"),
+        ("USA", "Tornado threat: Level 3 risk, South", "NWS"),
+        ("NFL", "Sunday kickoffs from 18:00 UTC", "NFL"),
+        ("Finland", "Independence Day: 109 years", "Yle"),
+        ("Spain", "Constitution Day marks 1978 referendum", "Senate"),
+        ("Ukraine", "Armed Forces Day in wartime", "Reuters"),
+        ("Singapore", "StanChart online banking down", "CNA"),
+        ("CIA", "Chief: Iran to lose all oil income", "ST"),
+        ("Pentagon", "Puts $58.3bn price on munitions gap", "ST"),
     ],
-    "datecheck": "DATE CHECK — 6 DEC ONLY: every story happened, was first reported, or is scheduled on Sunday. Left out as earlier news: Fort Hood execution (Sat) · Reko Diq siege ends (Sat) · Fujian tunnel fire (Sat) · US F-16 loss (Fri-Sat) · Billie Holiday pardon (Sat). * Hormuz claim unverified.",
+    "datecheck": "DATE CHECK — 6 DEC ONLY: every story happened, was first reported, or is scheduled on Sunday. Left out as earlier news: Fort Hood execution (Sat) · Reko Diq siege (Sat) · Fujian fire (Sat) · F-16 loss (Fri-Sat) · Machado convoy (Sat) · Billie Holiday pardon (4 Dec). * Hormuz claim unverified.",
     "footer1": "HOW SURE: CONFIRMED = two or more wires · OFFICIAL = gov't / agency · REPORTED = one named outlet · CLAIM = one side, unverified · SCHEDULED = set for Sunday.",
-    "footer2": "All drawings are original vector art made in code, not photographs. Sources named on each card. Compiled 6 Dec 2026, 22:30 WIB.",
+    "footer2": "All drawings are original vector art made in code, not photographs. Sources named on each card. Compiled 6 Dec 2026.",
 }
 
 if __name__ == "__main__":
