@@ -396,19 +396,18 @@ def hero_card(x, y, w, h, s, n):
 
 def small_card(x, y, w, h, s, n):
     d.rounded_rectangle([x, y, x + w, y + h], 6, fill=CARD, outline=LINE)
-    SCENES[s["scene"]](x + 3, y + 3, w - 6, 40)
+    SCENES[s["scene"]](x + 3, y + 3, w - 6, 34)
     num_badge(x + 6, y + 6, n)
     if s.get("banner"):
         bf = sans_b(8.5)
         bw = d.textlength(s["banner"], font=bf) + 10
         d.rectangle([x + w - bw - 3, y + 3, x + w - 3, y + 18], fill=RED)
         d.text((x + w - bw + 2, y + 5.5), s["banner"], font=bf, fill=(255, 255, 255))
-    cy = y + 47
+    cy = y + 41
     d.text((x + 8, cy), s["region"], font=sans_b(9.5), fill=RED)
-    hl = wrap(s["headline"], serif_b(14), w - 16)[:2]
-    cy = text_block(x + 8, cy + 12, s["headline"], serif_b(14), INK, w - 16, 15.5, 2)
-    text_block(x + 8, cy + 2, s["summary"], sans(10.5), GREY, w - 16, 12, 1 if len(hl) == 2 else 2)
-    d.text((x + 8, y + h - 15), s["source"], font=sans(9), fill=GREY)
+    cy = text_block(x + 8, cy + 12, s["headline"], serif_b(13.5), INK, w - 16, 14.5, 2)
+    text_block(x + 8, cy + 1, s["summary"], sans(10), GREY, w - 16, 11, 1)
+    d.text((x + 8, y + h - 14), s["source"], font=sans(9), fill=GREY)
     tw = d.textlength(s["tag"], font=sans_b(9)) + 10
     tag(x + w - tw - 6, y + h - 17, s["tag"])
 
