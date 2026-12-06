@@ -69,8 +69,22 @@ def text_block(x, y, text, fnt, color, max_w, leading, max_lines=99):
 
 # ---------------- big scenes (drawn, original) ----------------
 
+def _grad(x, y, w, h, c1, c2, bands=14):
+    for i in range(bands):
+        t = i / (bands - 1)
+        c = tuple(int(c1[k] + (c2[k] - c1[k]) * t) for k in range(3))
+        d.rectangle([x, y + h * i / bands, x + w, y + h * (i + 1) / bands + 1], fill=c)
+
+
+def _person(cx, cy, s=1.0, color=(17, 24, 39)):
+    d.ellipse([cx - 3 * s, cy - 8 * s, cx + 3 * s, cy - 2 * s], fill=color)
+    d.line([cx, cy - 2 * s, cx, cy + 5 * s], fill=color, width=max(1, int(2 * s)))
+    d.line([cx, cy + 5 * s, cx - 3 * s, cy + 10 * s], fill=color, width=max(1, int(1.5 * s)))
+    d.line([cx, cy + 5 * s, cx + 3 * s, cy + 10 * s], fill=color, width=max(1, int(1.5 * s)))
+
+
 def _sky(x, y, w, h, top=SKY, bottom=SAND):
-    d.rectangle([x, y, x + w, y + h * 0.62], fill=top)
+    _grad(x, y, w, h * 0.62, top, tuple(min(255, c + 40) for c in top))
     d.rectangle([x, y + h * 0.62, x + w, y + h], fill=bottom)
 
 
@@ -85,55 +99,81 @@ def _flame(cx, cy, s=1.0):
 
 
 def sc_flame_city(x, y, w, h):
-    _sky(x, y, w, h, top=(30, 41, 82), bottom=(71, 55, 40))
+    _grad(x, y, w, h, (10, 15, 40), (70, 45, 60))
+    d.ellipse([x + w * 0.84, y + 6, x + w * 0.84 + 13, y + 19], fill=(241, 245, 249))
+    d.ellipse([x + w * 0.84 + 4, y + 4, x + w * 0.84 + 15, y + 15], fill=(30, 30, 60))
+    for i in range(8):
+        bx = x + 2 + i * (w - 4) / 8
+        bh = h * (0.36 + 0.14 * ((i * 5) % 3) / 2)
+        d.rectangle([bx, y + h - bh - 6, bx + (w - 4) / 8 - 2, y + h], fill=(30, 41, 72))
     for i in range(7):
         bx = x + 4 + i * (w - 8) / 7
-        bh = h * (0.3 + 0.12 * ((i * 7) % 3) / 2)
-        d.rectangle([bx, y + h - bh, bx + (w - 8) / 7 - 3, y + h], fill=(15, 23, 42))
-        for wy in range(4):
-            for wx in range(2):
-                if (i + wy + wx) % 3:
-                    d.rectangle([bx + 3 + wx * 6, y + h - bh + 4 + wy * 8, bx + 6 + wx * 6, y + h - bh + 7 + wy * 8], fill=(250, 204, 21))
-    for sx, sy, sr in [(0.62, 0.34, 7), (0.66, 0.26, 9), (0.3, 0.4, 6)]:
+        bh = h * (0.28 + 0.16 * ((i * 7) % 3) / 2)
+        d.rectangle([bx, y + h - bh, bx + (w - 8) / 7 - 3, y + h], fill=(12, 18, 38))
+        for wy in range(5):
+            for wx in range(3):
+                if (i * 3 + wy * 2 + wx) % 4:
+                    d.rectangle([bx + 3 + wx * 6, y + h - bh + 4 + wy * 7, bx + 6 + wx * 6, y + h - bh + 7 + wy * 7], fill=(250, 204, 21))
+    tx = x + w * 0.58
+    d.rectangle([tx, y + h * 0.3, tx + 16, y + h], fill=(12, 18, 38))
+    for wy in range(6):
+        d.rectangle([tx + 3, y + h * 0.34 + wy * 8, tx + 6, y + h * 0.34 + 3 + wy * 8], fill=(250, 204, 21))
+        d.rectangle([tx + 9, y + h * 0.34 + wy * 8, tx + 12, y + h * 0.34 + 3 + wy * 8], fill=(250, 204, 21))
+    for sx, sy, sr in [(0.62, 0.2, 8), (0.68, 0.13, 11), (0.3, 0.3, 7)]:
         d.ellipse([x + w * sx - sr, y + h * sy - sr, x + w * sx + sr, y + h * sy + sr], fill=(100, 116, 139))
-    _flame(x + w * 0.62, y + h * 0.5, 1.5)
-    _flame(x + w * 0.3, y + h * 0.58, 1.1)
-    _flame(x + w * 0.82, y + h * 0.62, 0.8)
-    d.ellipse([x + w * 0.86, y + 6, x + w * 0.86 + 11, y + 17], fill=(226, 232, 240))
+    _flame(tx + 8, y + h * 0.3, 1.7)
+    _flame(x + w * 0.3, y + h * 0.55, 1.2)
+    _flame(x + w * 0.85, y + h * 0.6, 0.9)
+    d.rectangle([x, y + h - 3, x + w, y + h], fill=(5, 8, 20))
 
 
 def sc_tanker(x, y, w, h):
-    _sky(x, y, w, h, top=(254, 215, 170), bottom=(14, 116, 144))
-    _sun(x + w * 0.82, y + 14, 8)
+    _grad(x, y, w, h * 0.55, (254, 215, 170), (249, 168, 120))
+    _grad(x, y + h * 0.55, w, h * 0.45, (14, 116, 144), (8, 70, 100))
+    _sun(x + w * 0.85, y + 15, 9)
+    for i in range(4):
+        d.line([x + w * 0.78, y + h * 0.6 + i * 6, x + w * 0.92, y + h * 0.6 + i * 6], fill=(253, 224, 71), width=2)
     for i in range(3):
-        bx = x + 10 + i * (w - 20) / 3
-        by = y + h * 0.55
-        d.polygon([(bx, by), (bx + 34, by), (bx + 28, by + 8), (bx + 5, by + 8)], fill=(30, 41, 59))
-        d.rectangle([bx + 12, by - 7, bx + 22, by], fill=(30, 41, 59))
-        _flame(bx + 17, by - 12, 0.8)
-    for i in range(3):
-        d.arc([x + 6 + i * 30, y + h - 12, x + 30 + i * 30, y + h - 2], 0, 180, fill=(186, 230, 253), width=2)
+        bx = x + 8 + i * (w - 16) / 3
+        by = y + h * 0.52
+        bw = (w - 16) / 3 - 6
+        d.polygon([(bx, by), (bx + bw, by), (bx + bw - 6, by + 9), (bx + 5, by + 9)], fill=(23, 32, 48))
+        d.rectangle([bx + bw * 0.55, by - 10, bx + bw * 0.8, by], fill=(23, 32, 48))
+        d.rectangle([bx + bw * 0.6, by - 8, bx + bw * 0.75, by - 5], fill=(186, 230, 253))
+        d.rectangle([bx + bw * 0.15, by - 5, bx + bw * 0.45, by], fill=(51, 65, 85))
+        d.ellipse([bx + bw * 0.42, by - 20, bx + bw * 0.42 + 10, by - 10], fill=(100, 116, 139))
+        _flame(bx + bw * 0.3, by - 8, 1.0)
+        _flame(bx + bw * 0.68, by - 14, 0.8)
+    for i in range(4):
+        d.arc([x + 4 + i * (w - 8) / 4, y + h - 11, x + (w - 8) / 4 + i * (w - 8) / 4, y + h - 1], 0, 180, fill=(186, 230, 253), width=2)
 
 
 def sc_parliament(x, y, w, h):
-    _sky(x, y, w, h)
-    _sun(x + w * 0.86, y + 13, 8)
-    gy = y + h - 8
-    bx = x + w * 0.14
-    bw = w * 0.52
-    d.rectangle([bx, gy - h * 0.34, bx + bw, gy], fill=(255, 255, 255))
-    for i in range(5):
-        d.rectangle([bx + 6 + i * bw / 5, gy - h * 0.26, bx + 11 + i * bw / 5, gy], fill=NAVY)
-    d.polygon([(bx - 5, gy - h * 0.34), (bx + bw / 2, gy - h * 0.56), (bx + bw + 5, gy - h * 0.34)], fill=(255, 255, 255))
-    d.line([bx + bw / 2, gy - h * 0.56, bx + bw / 2, gy - h * 0.68], fill=INK, width=2)
-    d.polygon([(bx + bw / 2, gy - h * 0.68), (bx + bw / 2 + 12, gy - h * 0.63), (bx + bw / 2, gy - h * 0.58)], fill=RED)
-    cx = x + w * 0.82
-    d.ellipse([cx - 13, y + h * 0.3, cx + 13, y + h * 0.3 + 26], outline=RED, width=3, fill=(255, 255, 255))
-    d.line([cx, y + h * 0.3 + 13, cx, y + h * 0.3 + 4], fill=RED, width=2)
-    d.line([cx, y + h * 0.3 + 13, cx + 7, y + h * 0.3 + 13], fill=INK, width=2)
-    d.rectangle([x + w * 0.72, gy - 22, x + w * 0.72 + 9, gy], fill=NAVY)
-    d.rectangle([x + w * 0.72 + 12, gy - 22, x + w * 0.72 + 21, gy], fill=RED)
-    d.text((x + w * 0.72 + 10, gy - 26), "27-27", font=sans_b(8.5), fill=NAVY, anchor="mm")
+    _grad(x, y, w, h * 0.7, (191, 219, 254), (224, 242, 254))
+    d.rectangle([x, y + h * 0.7, x + w, y + h], fill=SAND)
+    _sun(x + w * 0.88, y + 13, 8)
+    gy = y + h - 14
+    bx = x + w * 0.1
+    bw = w * 0.56
+    d.rectangle([bx - 4, gy - 3, bx + bw + 4, gy], fill=(203, 213, 225))
+    d.rectangle([bx, gy - h * 0.36, bx + bw, gy - 3], fill=(248, 250, 252), outline=(148, 163, 184))
+    for i in range(6):
+        cx = bx + 8 + i * (bw - 16) / 5
+        d.rectangle([cx, gy - h * 0.3, cx + 5, gy - 6], fill=NAVY)
+        d.rectangle([cx - 1, gy - h * 0.32, cx + 6, gy - h * 0.3], fill=(148, 163, 184))
+    d.polygon([(bx - 6, gy - h * 0.36), (bx + bw / 2, gy - h * 0.6), (bx + bw + 6, gy - h * 0.36)], fill=(248, 250, 252), outline=(148, 163, 184))
+    d.ellipse([bx + bw / 2 - 4, gy - h * 0.47, bx + bw / 2 + 4, gy - h * 0.47 + 8], fill=NAVY)
+    d.line([bx + bw / 2, gy - h * 0.6, bx + bw / 2, gy - h * 0.74], fill=INK, width=2)
+    d.polygon([(bx + bw / 2, gy - h * 0.74), (bx + bw / 2 + 13, gy - h * 0.68), (bx + bw / 2, gy - h * 0.62)], fill=RED)
+    cx = x + w * 0.83
+    d.ellipse([cx - 13, y + h * 0.26, cx + 13, y + h * 0.26 + 26], outline=RED, width=3, fill=(255, 255, 255))
+    d.line([cx, y + h * 0.26 + 13, cx, y + h * 0.26 + 4], fill=RED, width=2)
+    d.line([cx, y + h * 0.26 + 13, cx + 7, y + h * 0.26 + 13], fill=INK, width=2)
+    d.rectangle([x + w * 0.74, gy - 24, x + w * 0.74 + 9, gy], fill=NAVY)
+    d.rectangle([x + w * 0.74 + 12, gy - 24, x + w * 0.74 + 21, gy], fill=RED)
+    d.text((x + w * 0.74 + 10, gy - 28), "27-27", font=sans_b(8.5), fill=NAVY, anchor="mm")
+    for px in (0.2, 0.3, 0.42, 0.55):
+        _person(x + w * px, y + h - 10, 0.8)
 
 
 def sc_ballot(x, y, w, h):
@@ -154,39 +194,69 @@ def sc_ballot(x, y, w, h):
 
 
 def sc_dam(x, y, w, h):
-    _sky(x, y, w, h, top=(30, 41, 82), bottom=(14, 116, 144))
-    gy = y + h - 10
-    d.rectangle([x + 8, gy - h * 0.42, x + w - 8, gy - h * 0.3], fill=(148, 163, 184))
-    for i in range(5):
-        d.rectangle([x + 14 + i * (w - 28) / 5, gy - h * 0.3, x + 20 + i * (w - 28) / 5, gy - h * 0.12], fill=(148, 163, 184))
-    for i in range(2):
-        d.arc([x + 6, gy - 12 + i * 6, x + w - 6, gy + 2 + i * 6], 0, 180, fill=(186, 230, 253), width=2)
-    _flame(x + w * 0.7, y + h * 0.3, 1.2)
-    _flame(x + w * 0.3, y + h * 0.22, 1.0)
-    d.line([x + w * 0.06, y + 4, x + w * 0.3, y + h * 0.2], fill=(253, 224, 71), width=2)
-    d.line([x + w * 0.94, y + 4, x + w * 0.7, y + h * 0.28], fill=(253, 224, 71), width=2)
-    d.ellipse([x + w * 0.08, y + h * 0.12, x + w * 0.08 + 8, y + h * 0.12 + 8], fill=(226, 232, 240))
+    _grad(x, y, w, h * 0.62, (15, 23, 60), (40, 50, 90))
+    _grad(x, y + h * 0.62, w, h * 0.38, (14, 116, 144), (8, 70, 100))
+    d.ellipse([x + w * 0.1, y + 6, x + w * 0.1 + 11, y + 17], fill=(241, 245, 249))
+    gy = y + h - 8
+    px = x + w * 0.78
+    d.line([px, gy, px + 5, y + h * 0.2], fill=(148, 163, 184), width=2)
+    d.line([px + 12, gy, px + 7, y + h * 0.2], fill=(148, 163, 184), width=2)
+    d.line([px - 8, y + h * 0.26, px + 20, y + h * 0.26], fill=(148, 163, 184), width=2)
+    d.line([px - 6, y + h * 0.4, px + 18, y + h * 0.4], fill=(148, 163, 184), width=2)
+    d.line([x + 6, y + h * 0.3, px - 8, y + h * 0.26], fill=(203, 213, 225), width=1)
+    d.line([x + 6, y + h * 0.44, px - 6, y + h * 0.4], fill=(203, 213, 225), width=1)
+    d.rectangle([x + 6, gy - h * 0.34, x + w * 0.62, gy - h * 0.24], fill=(148, 163, 184))
+    for i in range(4):
+        gx = x + 12 + i * (w * 0.62 - 16) / 4
+        d.rectangle([gx, gy - h * 0.24, gx + 8, gy - h * 0.1], fill=(100, 116, 139))
+        d.arc([gx - 4, gy - h * 0.12, gx + 12, gy - 2], 0, 180, fill=(186, 230, 253), width=2)
+    _flame(x + w * 0.45, y + h * 0.28, 1.2)
+    _flame(x + w * 0.2, y + h * 0.2, 1.0)
+    d.line([x + w * 0.04, y + 4, x + w * 0.2, y + h * 0.18], fill=(253, 224, 71), width=2)
+    d.line([x + w * 0.66, y + 4, x + w * 0.45, y + h * 0.26], fill=(253, 224, 71), width=2)
+    d.ellipse([x + w * 0.44, y + h * 0.12, x + w * 0.44 + 9, y + h * 0.12 + 9], fill=(100, 116, 139))
 
 
 def sc_mine(x, y, w, h):
-    _sky(x, y, w, h, top=(254, 215, 170), bottom=(180, 120, 60))
-    d.polygon([(x + 6, y + h - 6), (x + w * 0.45, y + h * 0.2), (x + w * 0.8, y + h - 6)], fill=(120, 80, 40))
-    d.polygon([(x + w * 0.55, y + h - 6), (x + w * 0.78, y + h * 0.42), (x + w - 6, y + h - 6)], fill=(90, 60, 30))
-    d.rectangle([x + w * 0.4, y + h - 22, x + w * 0.52, y + h - 6], fill=(30, 20, 10))
-    _sun(x + w * 0.85, y + 13, 8)
-    d.line([x + w * 0.45, y + h * 0.2, x + w * 0.45, y + h * 0.08], fill=INK, width=2)
-    d.polygon([(x + w * 0.45, y + h * 0.08), (x + w * 0.45 + 11, y + h * 0.12), (x + w * 0.45, y + h * 0.16)], fill=RED)
+    _grad(x, y, w, h * 0.6, (254, 215, 170), (253, 186, 116))
+    _sun(x + w * 0.86, y + 13, 8)
+    d.polygon([(x, y + h), (x + w * 0.34, y + h * 0.3), (x + w * 0.62, y + h)], fill=(146, 100, 52))
+    d.polygon([(x + w * 0.42, y + h), (x + w * 0.7, y + h * 0.42), (x + w, y + h)], fill=(110, 72, 36))
+    d.polygon([(x + w * 0.34, y + h * 0.3), (x + w * 0.4, y + h * 0.42), (x + w * 0.3, y + h * 0.44)], fill=(180, 130, 70))
+    d.rectangle([x + w * 0.3, y + h - 24, x + w * 0.44, y + h - 4], fill=(30, 20, 10))
+    d.rectangle([x + w * 0.3, y + h - 26, x + w * 0.44, y + h - 22], fill=(90, 60, 30))
+    for tx in (0.55, 0.72):
+        d.rectangle([x + w * tx, y + h - 14, x + w * tx + 22, y + h - 6], fill=(71, 85, 105))
+        d.rectangle([x + w * tx + 15, y + h - 19, x + w * tx + 22, y + h - 14], fill=(71, 85, 105))
+        d.ellipse([x + w * tx + 3, y + h - 8, x + w * tx + 9, y + h - 2], fill=INK)
+        d.ellipse([x + w * tx + 14, y + h - 8, x + w * tx + 20, y + h - 2], fill=INK)
+    d.polygon([(x + w * 0.08, y + h - 4), (x + w * 0.14, y + h - 16), (x + w * 0.2, y + h - 4)], fill=(248, 250, 252))
+    d.line([x + w * 0.34, y + h * 0.3, x + w * 0.34, y + h * 0.16], fill=INK, width=2)
+    d.polygon([(x + w * 0.34, y + h * 0.16), (x + w * 0.34 + 12, y + h * 0.2), (x + w * 0.34, y + h * 0.24)], fill=RED)
+    _person(x + w * 0.5, y + h - 10, 0.8)
+    _person(x + w * 0.88, y + h - 10, 0.8)
 
 
 def sc_gavel(x, y, w, h):
-    _sky(x, y, w, h, top=(226, 232, 240), bottom=(180, 140, 90))
+    _grad(x, y, w, h, (226, 232, 240), (203, 213, 225))
+    for i in range(4):
+        cx = x + 10 + i * (w - 20) / 3
+        d.rectangle([cx, y + 8, cx + 7, y + h - 20], fill=(248, 250, 252), outline=(148, 163, 184))
+        d.rectangle([cx - 2, y + 6, cx + 9, y + 10], fill=(148, 163, 184))
+    fx = x + w * 0.8
+    d.rectangle([fx, y + 8, fx + 22, y + 22], fill=(248, 250, 252), outline=INK)
+    for i in range(3):
+        d.rectangle([fx, y + 8 + i * 5, fx + 22, y + 10 + i * 5], fill=RED)
+    d.rectangle([fx, y + 8, fx + 9, y + 15], fill=NAVY)
     gy = y + h - 12
-    d.rectangle([x + w * 0.2, gy - 6, x + w * 0.8, gy], fill=(90, 55, 25))
-    d.line([x + w * 0.62, y + h * 0.2, x + w * 0.42, gy - 14], fill=(90, 55, 25), width=5)
-    d.rounded_rectangle([x + w * 0.56, y + h * 0.1, x + w * 0.74, y + h * 0.26], 3, fill=(120, 72, 30), outline=INK)
-    for px in (0.28, 0.36, 0.44):
-        d.ellipse([x + w * px, gy - 16, x + w * px + 5, gy - 11], fill=INK)
-        d.line([x + w * px + 2, gy - 11, x + w * px + 2, gy - 5], fill=INK, width=2)
+    d.rectangle([x + w * 0.14, gy - 8, x + w * 0.86, gy], fill=(90, 55, 25))
+    d.rectangle([x + w * 0.14, gy - 10, x + w * 0.86, gy - 8], fill=(120, 72, 30))
+    d.line([x + w * 0.6, y + h * 0.24, x + w * 0.4, gy - 16], fill=(90, 55, 25), width=6)
+    d.rounded_rectangle([x + w * 0.54, y + h * 0.12, x + w * 0.74, y + h * 0.3], 3, fill=(120, 72, 30), outline=INK)
+    d.line([x + w * 0.58, y + h * 0.16, x + w * 0.7, y + h * 0.16], fill=(180, 120, 60), width=2)
+    for px in (0.24, 0.32, 0.4, 0.48):
+        _person(x + w * px, gy - 8, 0.9)
+    d.text((x + w * 0.32, y + 12), "FORT HOOD · TEXAS", font=sans_b(9), fill=NAVY, anchor="mm")
 
 
 def sc_f1(x, y, w, h):
