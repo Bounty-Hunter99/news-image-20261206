@@ -224,6 +224,7 @@ CONTINENTS = [
 def draw_map(x, y, pins, counts):
     d.rounded_rectangle([x, y, x + 308, y + 104], 6, fill=(219, 234, 254), outline=LINE)
     d.text((x + 8, y + 5), "WHERE IT HAPPENED", font=sans_b(10.5), fill=NAVY)
+    d.text((x + 300 - d.textlength("pins 1-12 = cards", font=sans(8.5)), y + 6), "pins 1-12 = cards", font=sans(8.5), fill=GREY)
     for pts, label in CONTINENTS:
         d.polygon([(x + 4 + px, y + 14 + py * 0.78) for px, py in pts], fill=(187, 247, 208), outline=TEAL)
     d.line([x + 6, y + 56, x + 302, y + 56], fill=(147, 197, 253), width=1)
@@ -304,9 +305,9 @@ def card(x, y, w, h, region, color, headline, summary, source, scene, num=None, 
     sx, sy = x + w - 76, y + h - 52
     d.rounded_rectangle([sx, sy, sx + 66, sy + 42], 5, fill=(219, 234, 254), outline=LINE)
     d.rectangle([sx + 2, sy + 30, sx + 64, sy + 40], fill=PANEL)
-    SCENES[scene](sx + 16, sy + 5)
+    SCENES[scene](sx + 16, sy + 1)
     if caption:
-        d.text((sx + 33, sy + 35), caption, font=sans_b(7.5), fill=INK, anchor="mm")
+        d.text((sx + 33, sy + 37.5), caption, font=sans_b(7), fill=INK, anchor="mm")
 
 
 def render(data):
@@ -357,10 +358,10 @@ def render(data):
     d.text((24, ay + 6), data["also_title"], font=sans_b(15), fill=INK)
     col_w = (W - 48 - 16) // 2
     rows = (len(data["also"]) + 1) // 2
-    spacing = 15 if rows <= 11 else (14.2 if rows == 12 else 13.6)
+    spacing = 15 if rows <= 11 else (14.2 if rows == 12 else 13.2)
     for i, (region, text) in enumerate(data["also"]):
         x = 24 + (i // rows) * (col_w + 16)
-        y = ay + 29 + (i % rows) * spacing
+        y = ay + 27 + (i % rows) * spacing
         d.text((x, y), region, font=sans_b(10.5), fill=RED)
         rw = d.textlength(region, font=sans_b(10.5)) + 8
         text_block(x + rw, y - 1, text, sans(11), INK, col_w - rw, 13, 1)
@@ -387,7 +388,7 @@ DATA = {
         (205, 40, TEAL), (218, 52, RED), (224, 42, RED), (268, 88, TEAL),
         (250, 18, NAVY), (52, 32, NAVY), (66, 42, NAVY), (118, 46, RED),
     ],
-    "map_counts": "ASIA 8 · EUR 9 · AFR 6 · AMER 8 · OCE 3 · SPACE 3 · pins 1-12 = cards",
+    "map_counts": "ASIA 8 · EUR 9 · AFR 6 · AMER 8 · OCE 3 · SPACE 3",
     "bands": [
         ("00–04", "Ukraine strikes; Gambia count opens"),
         ("04–08", "Doha Forum diplomacy; Hormuz claims"),
@@ -400,7 +401,7 @@ DATA = {
         "kicker": "LEAD STORY · ISRAEL",
         "headline": "Eisenkot's midnight deadline to form a government",
         "summary": "Gadi Eisenkot must tell President Herzog by midnight Sunday that he has a government — or ask for 14 more days.",
-        "source": "Source: New York Times, 6 Dec",
+        "source": "NYT · 6 Dec",
         "scene": "parliament",
     },
     "side": [
@@ -409,7 +410,7 @@ DATA = {
          "summary": "The IDF announced the killing amid continued strikes.", "scene": "flame", "caption": "strike on Gaza"},
         {"region": "GAMBIA · AFRICA", "color": GOLD, "source": "IEC · AP",
          "headline": "Barrow closes in on Gambia victory",
-         "summary": "Barrow led 49.9% to Darboe's 27.9% at 10:00 GMT as marbles were counted.", "scene": "ballot", "caption": "marbles decide it"},
+         "summary": "Barrow led 49.9% to Darboe's 27.9% at 10:00 GMT as marbles were counted.", "scene": "ballot", "caption": "marbles decide"},
     ],
     "grid": [
         {"region": "UKRAINE · EUROPE", "color": NAVY, "source": "Reuters",
@@ -417,7 +418,7 @@ DATA = {
          "summary": "CIA chief: Putin unlikely to seek peace before spring 2027.", "scene": "dam", "caption": "dam under fire"},
         {"region": "QATAR · DIPLOMACY", "color": TEAL, "source": "AP · IRNA",
          "headline": "Doha Forum: Iran says talks still possible",
-         "summary": "Araghchi: Hormuz reopening offer stands if U.S. is serious.", "scene": "parliament", "caption": "diplomacy in Doha"},
+         "summary": "Araghchi: Hormuz reopening offer stands if U.S. is serious.", "scene": "parliament", "caption": "Doha diplomacy"},
         {"region": "SPORT · F1", "color": RED, "source": "Autosport",
          "headline": "Verstappen steals Abu Dhabi finale",
          "summary": "Penultimate-lap pass on Piastri; champion Antonelli third.", "scene": "f1", "caption": "last-lap steal"},
@@ -429,10 +430,10 @@ DATA = {
          "summary": "Beach attack; under-16 social ban hits 1.5M accounts.", "scene": "wave", "caption": "shark at dawn"},
         {"region": "SCIENCE · SPACE", "color": NAVY, "source": "ESA",
          "headline": "Gaia releases map of 2 billion stars",
-         "summary": "ESA publishes half of Gaia's 11-year dataset.", "scene": "stars", "caption": "two billion stars"},
+         "summary": "ESA publishes half of Gaia's 11-year dataset.", "scene": "stars", "caption": "2B stars"},
         {"region": "TECH · AI", "color": NAVY, "source": "FT",
          "headline": "AI models find cracks in internet encryption",
-         "summary": "OpenAI & Anthropic: flaws found, no immediate threat.", "scene": "lock", "caption": "encryption cracked"},
+         "summary": "OpenAI & Anthropic: flaws found, no immediate threat.", "scene": "lock", "caption": "code cracked"},
         {"region": "USA · POLITICS", "color": NAVY, "source": "NYT",
          "headline": "Schumer to retire in 2028",
          "summary": "Senate's top Democrat ends nearly 50-year run.", "scene": "capitol", "caption": "era ends"},
