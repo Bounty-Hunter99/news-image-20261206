@@ -227,9 +227,10 @@ def draw_map(x, y, pins, counts):
     for pts, label in CONTINENTS:
         d.polygon([(x + 4 + px, y + 14 + py * 0.78) for px, py in pts], fill=(187, 247, 208), outline=TEAL)
     d.line([x + 6, y + 56, x + 302, y + 56], fill=(147, 197, 253), width=1)
-    for px, py, color in pins:
+    for i, (px, py, color) in enumerate(pins):
         cx, cy = x + 4 + px, y + 14 + py * 0.78
-        d.ellipse([cx - 3.5, cy - 3.5, cx + 3.5, cy + 3.5], fill=color, outline=(255, 255, 255))
+        d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=color, outline=(255, 255, 255))
+        d.text((cx, cy), str(i + 1), font=sans_b(8), fill=(255, 255, 255), anchor="mm")
     d.text((x + 8, y + 88), counts, font=sans_b(9.5), fill=INK)
 
 
@@ -291,16 +292,21 @@ def lead_scene_big(kind, x, y, w, h):
         SCENES[kind](x + w // 2 - 17, y + h // 2 - 16)
 
 
-def card(x, y, w, h, region, color, headline, summary, source, scene):
+def card(x, y, w, h, region, color, headline, summary, source, scene, num=None, caption=None):
     d.rounded_rectangle([x, y, x + w, y + h], 8, fill=CARD, outline=LINE, width=1)
+    if num is not None:
+        d.ellipse([x + w - 26, y + 6, x + w - 8, y + 24], fill=NAVY)
+        d.text((x + w - 17, y + 15), str(num), font=sans_b(10), fill=(255, 255, 255), anchor="mm")
     tag(x + 10, y + 9, region, color)
-    d.text((x + w - 10 - d.textlength(source, font=sans(10)), y + 12), source, font=sans(10), fill=GREY)
+    d.text((x + w - 32 - d.textlength(source, font=sans(10)), y + 12), source, font=sans(10), fill=GREY)
     hy = text_block(x + 10, y + 31, headline, serif_b(16.5), INK, w - 92, 18.5, 2)
     text_block(x + 10, hy + 2, summary, sans(12), GREY, w - 88, 14, 2)
     sx, sy = x + w - 76, y + h - 52
     d.rounded_rectangle([sx, sy, sx + 66, sy + 42], 5, fill=(219, 234, 254), outline=LINE)
     d.rectangle([sx + 2, sy + 30, sx + 64, sy + 40], fill=PANEL)
     SCENES[scene](sx + 16, sy + 5)
+    if caption:
+        d.text((sx + 33, sy + 35), caption, font=sans_b(7.5), fill=INK, anchor="mm")
 
 
 def render(data):
@@ -309,8 +315,6 @@ def render(data):
     centered(16, "THE WORLD IN ONE DAY", serif_b(50), INK)
     centered(74, data["date_caps"], sans_b(24), RED)
     centered(104, data["strap"], sans(14), GREY)
-    d.rounded_rectangle([W - 150, 18, W - 24, 40], 4, fill=RED)
-    d.text((W - 140, 22), "FINAL EDITION", font=sans_b(12), fill=(255, 255, 255))
     d.line([24, 128, W - 24, 128], fill=INK, width=3)
 
     # map + timeline + date check band
@@ -324,13 +328,15 @@ def render(data):
     d.rounded_rectangle([24, ly, 540, ly + 164], 8, fill=NAVY, outline=LINE)
     d.rounded_rectangle([44, ly + 44, 230, ly + 142], 6, fill=(240, 234, 214))
     lead_scene_big(data["lead"]["scene"], 44, ly + 44, 186, 98)
+    d.ellipse([50, ly + 50, 68, ly + 68], fill=RED)
+    d.text((59, ly + 59), "1", font=sans_b(11), fill=(255, 255, 255), anchor="mm")
     d.text((248, ly + 12), data["lead"]["kicker"], font=sans_b(12), fill=(250, 204, 21))
     src = data["lead"]["source"]
     d.text((530 - d.textlength(src, font=sans(10.5)), ly + 12), src, font=sans(10.5), fill=(147, 197, 253))
     text_block(248, ly + 32, data["lead"]["headline"], serif_b(22), (255, 255, 255), 274, 25, 4)
     text_block(248, ly + 110, data["lead"]["summary"], sans(12.5), (219, 234, 254), 274, 15.5, 3)
     for i, s in enumerate(data["side"]):
-        card(552, ly + i * 84, 448, 80, s["region"], s["color"], s["headline"], s["summary"], s["source"], s["scene"])
+        card(552, ly + i * 84, 448, 80, s["region"], s["color"], s["headline"], s["summary"], s["source"], s["scene"], num=i + 2, caption=s.get("caption"))
 
     # 3x3 grid
     gy = ly + 174
@@ -338,7 +344,7 @@ def render(data):
     for i, s in enumerate(data["grid"]):
         x = 24 + (i % 3) * (cw + gap)
         y = gy + (i // 3) * (chh + gap)
-        card(x, y, cw, chh, s["region"], s["color"], s["headline"], s["summary"], s["source"], s["scene"])
+        card(x, y, cw, chh, s["region"], s["color"], s["headline"], s["summary"], s["source"], s["scene"], num=i + 4, caption=s.get("caption"))
 
     # by the numbers
     ny = gy + 3 * (chh + gap) + 2
@@ -351,7 +357,7 @@ def render(data):
     d.text((24, ay + 6), data["also_title"], font=sans_b(15), fill=INK)
     col_w = (W - 48 - 16) // 2
     rows = (len(data["also"]) + 1) // 2
-    spacing = 15 if rows <= 11 else 14.2
+    spacing = 15 if rows <= 11 else (14.2 if rows == 12 else 13.6)
     for i, (region, text) in enumerate(data["also"]):
         x = 24 + (i // rows) * (col_w + 16)
         y = ay + 29 + (i % rows) * spacing
@@ -369,26 +375,26 @@ def render(data):
 
 
 # ---- DATA: Sunday 6 December 2026 ----
-# Sources: NYT Sunday front page, Reuters/AP wires, Horizon daily,
-# Kompas, Autosport, IEC Gambia count, market data — all 6 Dec 2026.
+# Sources: NYT Sunday front page, Reuters/AP wires, Doha Forum reports,
+# IEC Gambia count, Autosport, ESA, market data — all 6 Dec 2026.
 DATA = {
     "date_caps": "S U N D A Y  ·  6  D E C E M B E R  2 0 2 6",
-    "strap": "35 dated & sourced stories · 13 drawn scenes · 6 continents + space · politics, war, science, sport, markets",
+    "strap": "38 dated & sourced stories · 13 drawn scenes · 6 continents + space · politics, war, science, sport, markets",
     "day_line": "Sunday 6 December 2026 — the day this page sums up.",
-    "day_sentence": "A day of deadlines and counts: Israel's midnight clock, Gambia's marble count, a last-lap F1 steal — and 62 dead in Papua.",
+    "day_sentence": "A day of deadlines and counts: Israel's midnight clock, Gambia's marble count, a last-lap F1 steal — and Wall Street goes 23/5.",
     "pins": [
-        (52, 34, RED), (70, 84, GOLD), (152, 28, NAVY), (158, 62, GOLD),
-        (196, 30, RED), (206, 44, RED), (238, 52, TEAL), (262, 84, TEAL),
-        (222, 34, NAVY), (168, 52, RED),
+        (196, 44, RED), (188, 54, RED), (148, 58, GOLD), (178, 26, NAVY),
+        (205, 40, TEAL), (218, 52, RED), (224, 42, RED), (268, 88, TEAL),
+        (250, 18, NAVY), (52, 32, NAVY), (66, 42, NAVY), (118, 46, RED),
     ],
-    "map_counts": "ASIA 9 · EUR 7 · AFR 6 · AMER 7 · OCE 3 · SPACE 3",
+    "map_counts": "ASIA 8 · EUR 9 · AFR 6 · AMER 8 · OCE 3 · SPACE 3 · pins 1-12 = cards",
     "bands": [
         ("00–04", "Ukraine strikes; Gambia count opens"),
-        ("04–08", "Papua toll 62; Hormuz tanker claims"),
+        ("04–08", "Doha Forum diplomacy; Hormuz claims"),
         ("08–12", "Barrow leads 49.9% at 10:00 GMT"),
         ("12–16", "Eisenkot deadline looms; Gaia map"),
         ("16–20", "Verstappen wins Abu Dhabi finale"),
-        ("20–24", "Eisenkot midnight deadline; BTC slides"),
+        ("20–24", "Eisenkot midnight deadline; 23/5 starts"),
     ],
     "lead": {
         "kicker": "LEAD STORY · ISRAEL",
@@ -400,43 +406,48 @@ DATA = {
     "side": [
         {"region": "GAZA · WAR", "color": RED, "source": "IDF · Reuters",
          "headline": "Hamas chief killed in Gaza, Israel says",
-         "summary": "The IDF announced the killing amid continued strikes.", "scene": "flame"},
+         "summary": "The IDF announced the killing amid continued strikes.", "scene": "flame", "caption": "strike on Gaza"},
         {"region": "GAMBIA · AFRICA", "color": GOLD, "source": "IEC · AP",
          "headline": "Barrow closes in on Gambia victory",
-         "summary": "Barrow led 49.9% to Darboe's 27.9% at 10:00 GMT as marbles were counted.", "scene": "ballot"},
+         "summary": "Barrow led 49.9% to Darboe's 27.9% at 10:00 GMT as marbles were counted.", "scene": "ballot", "caption": "marbles decide it"},
     ],
     "grid": [
         {"region": "UKRAINE · EUROPE", "color": NAVY, "source": "Reuters",
          "headline": "12 dead as Russian strikes hit Kaniv dam",
-         "summary": "CIA chief: Putin unlikely to seek peace before spring 2027.", "scene": "dam"},
-        {"region": "PAPUA · INDONESIA", "color": TEAL, "source": "Kompas",
-         "headline": "Papua unrest toll 62; Komnas HAM monitors shelters",
-         "summary": "12,000 displaced; police name hoax suspects.", "scene": "mountain"},
+         "summary": "CIA chief: Putin unlikely to seek peace before spring 2027.", "scene": "dam", "caption": "dam under fire"},
+        {"region": "QATAR · DIPLOMACY", "color": TEAL, "source": "AP · IRNA",
+         "headline": "Doha Forum: Iran says talks still possible",
+         "summary": "Araghchi: Hormuz reopening offer stands if U.S. is serious.", "scene": "parliament", "caption": "diplomacy in Doha"},
         {"region": "SPORT · F1", "color": RED, "source": "Autosport",
          "headline": "Verstappen steals Abu Dhabi finale",
-         "summary": "Penultimate-lap pass on Piastri; champion Antonelli third.", "scene": "f1"},
+         "summary": "Penultimate-lap pass on Piastri; champion Antonelli third.", "scene": "f1", "caption": "last-lap steal"},
         {"region": "HORMUZ · MIDDLE EAST", "color": RED, "source": "Reuters",
          "headline": "Five tankers ablaze in Hormuz, Iran says",
-         "summary": "U.S. F-16 down near strait; friendly fire probed.", "scene": "tanker"},
+         "summary": "U.S. F-16 down near strait; friendly fire probed.", "scene": "tanker", "caption": "tankers ablaze"},
         {"region": "AUSTRALIA · OCEANIA", "color": TEAL, "source": "ABC",
          "headline": "Surfer killed by shark off New South Wales",
-         "summary": "Beach attack; under-16 social ban hits 1.5M accounts.", "scene": "wave"},
+         "summary": "Beach attack; under-16 social ban hits 1.5M accounts.", "scene": "wave", "caption": "shark at dawn"},
         {"region": "SCIENCE · SPACE", "color": NAVY, "source": "ESA",
          "headline": "Gaia releases map of 2 billion stars",
-         "summary": "ESA publishes half of Gaia's 11-year dataset.", "scene": "stars"},
+         "summary": "ESA publishes half of Gaia's 11-year dataset.", "scene": "stars", "caption": "two billion stars"},
         {"region": "TECH · AI", "color": NAVY, "source": "FT",
          "headline": "AI models find cracks in internet encryption",
-         "summary": "OpenAI & Anthropic: flaws found, no immediate threat.", "scene": "lock"},
+         "summary": "OpenAI & Anthropic: flaws found, no immediate threat.", "scene": "lock", "caption": "encryption cracked"},
         {"region": "USA · POLITICS", "color": NAVY, "source": "NYT",
          "headline": "Schumer to retire in 2028",
-         "summary": "Senate's top Democrat ends nearly 50-year run.", "scene": "capitol"},
+         "summary": "Senate's top Democrat ends nearly 50-year run.", "scene": "capitol", "caption": "era ends"},
         {"region": "MARKETS · CRYPTO", "color": RED, "source": "Market data",
          "headline": "Bitcoin sinks to $44,341, down 25.6% in five days",
-         "summary": "Ether fell 15.6% and Dogecoin 21% in the same slide.", "scene": "chart"},
+         "summary": "Ether fell 15.6% and Dogecoin 21% in the same slide.", "scene": "chart", "caption": "crypto slides"},
     ],
-    "numbers": "BY THE NUMBERS   ·   62 dead in Papua   ·   $44,341 Bitcoin   ·   2B stars mapped   ·   49.9% Barrow   ·   1.5M accounts",
+    "numbers": "BY THE NUMBERS   ·   50 Cyprus seats   ·   $44,341 Bitcoin   ·   2B stars mapped   ·   49.9% Barrow   ·   23/5 trading",
     "also_title": "ALSO TODAY — 6 DECEMBER 2026",
     "also": [
+        ("CYPRUS", "Northern Cyprus elects 50-seat assembly"),
+        ("MARKETS", "U.S. stocks start 23/5 trading tonight"),
+        ("USA", "Trump: strikes on Iran could resume 'very soon'"),
+        ("QATAR", "Guterres urges Hormuz navigation at Doha Forum"),
+        ("IRAN", "IRGC Navy: Hormuz stays closed, blockade will break"),
         ("USA", "6,000 jobs lost in November; Fed still set to raise"),
         ("CONGO", "Ebola deaths pass 6,000"),
         ("VENEZUELA", "Nobel laureate Machado's convoy stoned"),
@@ -445,8 +456,6 @@ DATA = {
         ("IRAN", "Nuclear doctrine shift hinted; women get bike licences"),
         ("SENEGAL", "President visits families after Bargny tragedy"),
         ("CHANNEL", "Three migrants dead in two days of crossings"),
-        ("INDONESIA", "Persib beat Persebaya 3–1; coach Tavares sacked"),
-        ("INDONESIA", "Wage subsidy Rp600k set; Menag wins ASEAN award"),
         ("CULTURE", "Buffett laid to rest in Omaha; Bondi memorial gathers"),
         ("CLIMATE", "El Niño weakens a key defence against warming"),
         ("TECH", "Congress grills Nvidia's Huang over China laws"),
@@ -461,7 +470,7 @@ DATA = {
         ("HEALTH", "Iran flu cases pass warning threshold in provinces"),
         ("CULTURE", "Stockholm bar for over-55s draws lines out the door"),
     ],
-    "footer": "Every story happened or was first reported on Sunday 6 December 2026 · Sources: NYT, Reuters, AP, Kompas, ESA, IEC",
+    "footer": "Every story happened or was first reported on Sunday 6 December 2026 · Sources: NYT, Reuters, AP, ESA, IEC",
 }
 
 if __name__ == "__main__":
